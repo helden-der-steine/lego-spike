@@ -572,6 +572,79 @@ class TestPybricksAgent(unittest.TestCase):
                 self.assertIn("robot.sir_simulation", finder.modules)
                 self.assertIn("shared.protocol", finder.modules)
 
+    def test_channel_zero_broadcaster_reports_winrt_status_errors(self):
+        """Broadcaster prints diagnostics and returns False on RESOURCE_IN_USE without raising."""
+        import asyncio
+        import io
+        from contextlib import redirect_stdout
+        from enum import Enum
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from host.ble_broadcaster import ChannelZeroBroadcaster
+
+        class FakeStatus(Enum):
+            WAITING = 1
+            STARTED = 2
+
+        class FakeError(Enum):
+            SUCCESS = 0
+            RESOURCE_IN_USE = 2
+
+        class FakePublisher:
+            def __init__(self, final_status, events):
+                self.status = final_status
+                self._events = events
+                self._callbacks = {}
+                self.stopped = False
+
+            def add_status_changed(self, cb):
+                token = object()
+                self._callbacks[token] = cb
+                return token
+
+            def remove_status_changed(self, token):
+                self._callbacks.pop(token, None)
+
+            def start(self):
+                for st, err in self._events:
+                    args = SimpleNamespace(status=st, error=err)
+                    for cb in list(self._callbacks.values()):
+                        cb(self, args)
+
+            def stop(self):
+                self.stopped = True
+
+        # 1. Failing publisher (WAITING + RESOURCE_IN_USE) prints error and returns False
+        fail_pub = FakePublisher(
+            FakeStatus.WAITING,
+            [(FakeStatus.WAITING, FakeError.SUCCESS), (FakeStatus.WAITING, FakeError.RESOURCE_IN_USE)],
+        )
+        buf = io.StringIO()
+        with patch("host.ble_broadcaster.sys.platform", "win32"), patch(
+            "host.ble_broadcaster._create_winrt_publisher", return_value=fail_pub
+        ), redirect_stdout(buf):
+            ok = asyncio.run(ChannelZeroBroadcaster().broadcast_command(ControlCommand.START, duration_s=0.0))
+        self.assertFalse(ok)
+        self.assertTrue(fail_pub.stopped)
+        output = buf.getvalue()
+        self.assertIn("RESOURCE_IN_USE", output)
+        self.assertIn("00006101", output)
+
+        # 2. Healthy publisher (STARTED + SUCCESS) returns True with no error printed
+        ok_pub = FakePublisher(
+            FakeStatus.STARTED,
+            [(FakeStatus.WAITING, FakeError.SUCCESS), (FakeStatus.STARTED, FakeError.SUCCESS)],
+        )
+        buf_ok = io.StringIO()
+        with patch("host.ble_broadcaster.sys.platform", "win32"), patch(
+            "host.ble_broadcaster._create_winrt_publisher", return_value=ok_pub
+        ), redirect_stdout(buf_ok):
+            ok = asyncio.run(ChannelZeroBroadcaster().broadcast_command(ControlCommand.START, duration_s=0.0))
+        self.assertTrue(ok)
+        self.assertTrue(ok_pub.stopped)
+        self.assertEqual(buf_ok.getvalue(), "")
+
 
 if __name__ == "__main__":
     unittest.main()

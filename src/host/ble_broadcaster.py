@@ -60,6 +60,57 @@ def _create_winrt_publisher(payload: bytes):
         return pub
 
 
+def _enum_name(value) -> str:
+    """Returns an enum's `.name` if present, otherwise `str(value)`."""
+    return getattr(value, "name", str(value))
+
+
+def _attach_status_monitor(pub) -> tuple[list[tuple[str, str]], object | None]:
+    """Attaches a `status_changed` listener if supported by `pub`."""
+    events: list[tuple[str, str]] = []
+    if not hasattr(pub, "add_status_changed"):
+        return events, None
+
+    def _on_status_changed(_sender, args) -> None:
+        try:
+            events.append((_enum_name(args.status), _enum_name(args.error)))
+        except Exception:
+            pass
+
+    try:
+        token = pub.add_status_changed(_on_status_changed)
+    except Exception:
+        return events, None
+    return events, token
+
+
+def _check_publish_outcome(
+    channel: int,
+    payload: bytes,
+    pub,
+    events: list[tuple[str, str]],
+) -> bool:
+    """Prints diagnostic errors if the WinRT publisher did not reach STARTED; returns True iff STARTED."""
+    final_status = _enum_name(pub.status) if hasattr(pub, "status") else "STARTED"
+    errors = list(dict.fromkeys(err for _, err in events if err not in ("SUCCESS", "0")))
+
+    if final_status == "STARTED" and not errors:
+        return True
+
+    error_detail = ", ".join(errors) if errors else "none"
+    print(
+        f"❌ BLE Channel {channel} broadcast did not transmit "
+        f"(payload={payload.hex()}, {len(payload)} bytes, status={final_status}, error={error_detail})."
+    )
+    if "RESOURCE_IN_USE" in errors:
+        print(
+            "   Hint: Windows reported RESOURCE_IN_USE — another BLE advertiser "
+            "(e.g. Phone Link, Cross-Device, Nearby Sharing, or Swift Pair) may be occupying "
+            "the adapter's legacy advertising slot."
+        )
+    return False
+
+
 class ChannelZeroBroadcaster:
     """Broadcasts connectionless Pybricks control commands on BLE Channel 0."""
 
@@ -93,14 +144,22 @@ class ChannelZeroBroadcaster:
             )
             return False
 
+        pub = None
+        token = None
         try:
             pub = _create_winrt_publisher(payload)
+            status_events, token = _attach_status_monitor(pub)
             pub.start()
             self._publisher = pub
             await asyncio.sleep(duration_s)
-            return True
+            return _check_publish_outcome(self.channel, payload, pub, status_events)
         except Exception as exc:
             print(f"❌ Failed to broadcast on BLE Channel {self.channel}: {type(exc).__name__}: {exc}")
             return False
         finally:
+            if pub is not None and token is not None and hasattr(pub, "remove_status_changed"):
+                try:
+                    pub.remove_status_changed(token)
+                except Exception:
+                    pass
             self.stop()
