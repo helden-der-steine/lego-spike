@@ -105,7 +105,7 @@ class HardwareConfig:
 class HostConfig:
     inactivity_timeout_ms: int = 15000
     no_infected_end_ms: int = 5000
-    broadcast_duration_ms: int = 1800
+    broadcast_duration_ms: int = 3000
     poll_interval_ms: int = 500
     post_stop_flush_ms: int = 500
     logs_dir: str = "logs"

@@ -135,6 +135,11 @@ class ZoneNavigator:
             self._start_turn(now_ms)
             return
 
+        if now_ms - self.state_start_ms >= BACKUP_DURATION_MS:
+            self.obstacle_clear_count = 0
+            self._start_turn(now_ms)
+            return
+
         if distance_mm is None or distance_mm >= OBSTACLE_RESUME_MM:
             self.obstacle_clear_count += 1
             if self.obstacle_clear_count >= OBSTACLE_CLEAR_SAMPLES:

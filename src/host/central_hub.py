@@ -27,7 +27,7 @@ from bleak import BleakScanner
 from host.ble_broadcaster import ChannelZeroBroadcaster, DEFAULT_BROADCAST_DURATION_S
 from host.ble_codec import decode_pybricks_payload
 from shared.enums import ControlCommand, EventCode, EventName, SIRState
-from shared.models import TelemetryEntry
+from shared.models import NO_CONTACT_ID, TelemetryEntry
 from shared.protocol import (
     CONTROL_CHANNEL,
     LEGO_COMPANY_ID,
@@ -48,6 +48,7 @@ OUTPUT_DIR = PROJECT_ROOT / HOST_CONFIG.logs_dir
 TIMESTAMP_FILE_FMT = "%Y%m%d_%H%M%S"
 TIMESTAMP_LOG_FMT = "%H:%M:%S"
 DIVIDER_LINE = "=" * 60
+STOP_MAX_ATTEMPTS = 3
 
 START_COMMANDS = ("s", "start", "")
 STOP_COMMANDS = ("x", "stop", "q")
@@ -85,18 +86,22 @@ class CentralHub:
         self.current_run_entries: list[TelemetryEntry] = []
         self.seen_signatures: set[tuple] = set()
         self.robot_states: dict[int, str] = {}
+        self._last_rx_by_robot: dict[int, float] = {}
         self.ever_saw_infected = False
         self.no_infected_since: float | None = None
         self.last_packet_time: float | None = None
         self.run_started = False
         self.run_number = 1
         self._running = True
+        self._stopping = False
+        self._control_lock = asyncio.Lock()
 
     def _reset_run_state(self) -> None:
         self.current_run_entries = []
         self.seen_signatures.clear()
         self.standby_robots.clear()
         self.robot_states.clear()
+        self._last_rx_by_robot.clear()
         self.ever_saw_infected = False
         self.no_infected_since = None
         self.last_packet_time = None
@@ -177,19 +182,25 @@ class CentralHub:
             self._handle_standby_packet(channel, values)
             return
 
-        # Telemetry tuple: (robot_id, elapsed_s, sir_state, zone[, seq_num[, event_code]])
+        # Telemetry tuple: (robot_id, elapsed_s, sir_state, zone[, seq_num[, event_code[, contact_id]]])
         if (
             len(values) >= 4
             and isinstance(values[0], int)
             and not isinstance(values[0], bool)
         ):
             robot_id = int(values[0])
+            self._last_rx_by_robot[robot_id] = time.time()
             elapsed_s = float(values[1])
             sir_state = str(values[2])
             zone = str(values[3])
             seq_num = int(values[4]) if len(values) >= 5 else None
             event_code = str(values[5]) if len(values) >= 6 else EventCode.SAMPLE
             event_name = event_name_from_code(event_code)
+            contact_id: object = (
+                int(values[6])
+                if len(values) >= 7 and isinstance(values[6], int) and not isinstance(values[6], bool)
+                else NO_CONTACT_ID
+            )
 
             stats = get_robot_stats(robot_id)
             entry = build_telemetry_entry(
@@ -200,47 +211,77 @@ class CentralHub:
                 sir_state=sir_state,
                 agent_type=stats.agent_type,
                 vaccinated=stats.vaccinated_label(),
+                contact_id=contact_id,
             )
             self.record_entry(entry, seq_num=seq_num)
 
     async def start_all(self) -> None:
         """Broadcasts START command on BLE Channel 0 to all robots."""
-        print(f"\n{DIVIDER_LINE}")
-        print(f"🚀 BROADCASTING 'START' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS...")
-        print(DIVIDER_LINE)
+        async with self._control_lock:
+            print(f"\n{DIVIDER_LINE}")
+            print(f"🚀 BROADCASTING 'START' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS...")
+            print(DIVIDER_LINE)
 
-        self.robot_states.clear()
-        self.ever_saw_infected = False
-        self.no_infected_since = None
-        self.run_started = True
-        self.last_packet_time = time.time()
+            self.robot_states.clear()
+            self._last_rx_by_robot.clear()
+            self.ever_saw_infected = False
+            self.no_infected_since = None
+            self.run_started = True
+            self.last_packet_time = time.time()
 
-        ok = await self.broadcaster.broadcast_command(
-            ControlCommand.START, duration_s=DEFAULT_BROADCAST_DURATION_S
-        )
-        if ok:
-            print(
-                f"✅ START broadcast finished! Run #{self.run_number} is now live "
-                f"(listening on Ch 1..{max(self.observe_channels)}).\n"
+            ok = await self.broadcaster.broadcast_command(
+                ControlCommand.START, duration_s=DEFAULT_BROADCAST_DURATION_S
             )
+            if ok:
+                print(
+                    f"✅ START broadcast finished! Run #{self.run_number} is now live "
+                    f"(listening on Ch 1..{max(self.observe_channels)}).\n"
+                )
 
-    async def stop_all(self) -> None:
-        """Broadcasts STOP command on BLE Channel 0 to all robots."""
-        print(f"\n{DIVIDER_LINE}")
-        print(f"🛑 BROADCASTING 'STOP' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS...")
-        print(DIVIDER_LINE)
+    async def stop_all(self, max_attempts: int = STOP_MAX_ATTEMPTS) -> None:
+        """Broadcasts STOP on BLE Channel 0, retrying if any robots are still active."""
+        async with self._control_lock:
+            self._stopping = True
+            try:
+                print(f"\n{DIVIDER_LINE}")
+                print(f"🛑 BROADCASTING 'STOP' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS...")
+                print(DIVIDER_LINE)
 
-        ok = await self.broadcaster.broadcast_command(
-            ControlCommand.STOP, duration_s=DEFAULT_BROADCAST_DURATION_S
-        )
-        if ok:
-            print("✅ STOP broadcast finished! All robots halted.")
+                attempts = max(1, max_attempts)
+                for attempt in range(1, attempts + 1):
+                    ok = await self.broadcaster.broadcast_command(
+                        ControlCommand.STOP, duration_s=DEFAULT_BROADCAST_DURATION_S
+                    )
+                    if not ok:
+                        print("⚠️ STOP broadcast failed to transmit; robots may still be running.")
+                        break
 
-        await asyncio.sleep(POST_STOP_FLUSH_SECONDS)
-        if self.current_run_entries:
-            self.save_run()
-        else:
-            self._reset_run_state()
+                    flush_start = time.time()
+                    await asyncio.sleep(POST_STOP_FLUSH_SECONDS)
+                    still_active = sorted(
+                        rid for rid, ts in self._last_rx_by_robot.items() if ts >= flush_start
+                    )
+                    if not still_active:
+                        print("✅ STOP broadcast finished! All robots halted.")
+                        break
+
+                    if attempt < attempts:
+                        print(
+                            f"⚠️ Robots {still_active} still broadcasting after STOP "
+                            f"(attempt {attempt}/{attempts}); re-broadcasting STOP..."
+                        )
+                    else:
+                        print(
+                            f"⚠️ Robots {still_active} were still broadcasting after {attempts} STOP "
+                            f"attempts. Press 'x' to re-broadcast STOP."
+                        )
+
+                if self.current_run_entries:
+                    self.save_run()
+                else:
+                    self._reset_run_state()
+            finally:
+                self._stopping = False
 
     def save_run(self) -> Path | None:
         """Saves current run entries into a timestamped JSON file."""
@@ -368,12 +409,12 @@ async def run_central_hub() -> None:
         while hub._running:
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
 
-            if hub.is_simulation_finished():
+            if not hub._stopping and hub.is_simulation_finished():
                 print("\n[END] No infected robots remaining. Stopping all robots and saving run...")
                 await hub.stop_all()
                 continue
 
-            if hub.run_started and hub.current_run_entries and hub.last_packet_time is not None:
+            if not hub._stopping and hub.run_started and hub.current_run_entries and hub.last_packet_time is not None:
                 elapsed = time.time() - hub.last_packet_time
                 if elapsed >= hub.timeout_s:
                     print(

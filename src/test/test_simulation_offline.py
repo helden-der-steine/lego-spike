@@ -269,8 +269,8 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(len(db_a.turns), 0)
 
         # Crossing a seam (< EDGE_CONFIRM_MS) into another zone commits without backing up
-        for _ in range(6):
-            t += 50
+        for _ in range(4):
+            t += 20
             self.assertIsNone(nav_a.step(t, "Yellow", None))
             self.assertEqual(nav_a.state, "DRIVE")
         for i in range(ZONE_DEBOUNCE_SAMPLES):
@@ -345,7 +345,7 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_none.state, "DRIVE")
         self.assertEqual(len(db_none.turns), 0)
 
-        # 4. Distance sensor obstacle stop (debounced), backup, and turn away (80 mm / 100 mm thresholds)
+        # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (80 mm / 100 mm thresholds)
         self.assertEqual(OBSTACLE_STOP_MM, 80)
         self.assertEqual(OBSTACLE_STOP_SAMPLES, 3)
         self.assertEqual(OBSTACLE_RESUME_MM, 100)
@@ -356,38 +356,50 @@ class TestPybricksAgent(unittest.TestCase):
         # Transient single/short glitch (< OBSTACLE_STOP_SAMPLES) must NOT trigger backup
         stops_before = db_obs.stops
         for i in range(OBSTACLE_STOP_SAMPLES - 1):
-            nav_obs.step(20 + i * 20, "White", "White", distance_mm=OBSTACLE_STOP_MM - 10)
+            nav_obs.step(20 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
             self.assertEqual(nav_obs.state, "DRIVE")
         # Clear reading resets the debounce counter
-        nav_obs.step(80, "White", "White", distance_mm=OBSTACLE_RESUME_MM)
+        nav_obs.step(80, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "DRIVE")
         self.assertEqual(db_obs.stops, stops_before)
 
         # Sustained obstacle (< 80 mm for OBSTACLE_STOP_SAMPLES ticks) -> stops and backs up
         for i in range(OBSTACLE_STOP_SAMPLES):
-            nav_obs.step(100 + i * 20, "White", "White", distance_mm=OBSTACLE_STOP_MM - 10)
+            nav_obs.step(100 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.stops, stops_before + 1)
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
         self.assertEqual(len(db_obs.turns), 0)
 
         # Still inside hysteresis band (< 100 mm) -> keeps backing up
-        nav_obs.step(160, "White", "White", distance_mm=OBSTACLE_RESUME_MM - 5)
+        t_obs = 100 + OBSTACLE_STOP_SAMPLES * 20
+        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
 
         # Obstacle cleared (>= 100 mm) for OBSTACLE_CLEAR_SAMPLES -> transitions to TURN away
         for i in range(OBSTACLE_CLEAR_SAMPLES):
-            nav_obs.step(180 + i * 20, "White", "White", distance_mm=OBSTACLE_RESUME_MM)
+            t_obs += 20
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "TURN")
         self.assertEqual(len(db_obs.turns), 1)
         self.assertTrue(45 <= db_obs.turns[-1][0] <= 110)
 
         # Complete turn -> resumes forward drive
         db_obs.is_done = True
-        nav_obs.step(400, "White", "White", distance_mm=OBSTACLE_RESUME_MM)
+        t_obs += 200
+        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "DRIVE")
         self.assertEqual(db_obs.drives[-1], (DRIVE_SPEED_MM_S, 0))
+
+        # Persistent obstacle during OBSTACLE_BACKUP still times out after BACKUP_DURATION_MS
+        for i in range(OBSTACLE_STOP_SAMPLES):
+            t_obs += 20
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+        self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
+        t_obs += BACKUP_DURATION_MS
+        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+        self.assertEqual(nav_obs.state, "TURN")
 
     def test_detect_zone_new_paper_hsv(self):
         class FakeHSV:
@@ -417,7 +429,7 @@ class TestPybricksAgent(unittest.TestCase):
         for hsv in [(356, 92, 35), (354, 92, 35), (356, 91, 35)]:
             self.assertEqual(detect_zone(FakeSensor(*hsv)), "Red")
 
-        # Dark background / edge / transition readings from log -> None
+        # Dark background / edge / neutral grey-white table readings -> None
         for hsv in [
             (40, 11, 15),
             (10, 5, 15),
@@ -428,8 +440,21 @@ class TestPybricksAgent(unittest.TestCase):
             (180, 100, 0),
             (0, 92, 7),
             (354, 92, 10),
+            (40, 10, 80),
+            (200, 15, 70),
+            (120, 18, 50),
         ]:
             self.assertIsNone(detect_zone(FakeSensor(*hsv)))
+
+        # Full 0..360 hue wheel has no dead-zones for bright saturated mats
+        for hue in range(361):
+            self.assertIn(detect_zone(FakeSensor(hue, 50, 40)), VALID_ZONES)
+
+        # Shadow/glare tolerance inside zones (lower S and V still classify)
+        self.assertEqual(detect_zone(FakeSensor(355, 40, 22)), "Red")
+        self.assertEqual(detect_zone(FakeSensor(65, 40, 30)), "Yellow")
+        self.assertEqual(detect_zone(FakeSensor(85, 30, 22)), "Green")
+        self.assertEqual(detect_zone(FakeSensor(250, 40, 22)), "Blue")
 
     def test_logging_interval_and_infection_timing(self):
         import robot.sir_simulation as sir_simulation
@@ -720,7 +745,9 @@ class TestPybricksAgent(unittest.TestCase):
             [(FakeStatus.WAITING, FakeError.SUCCESS), (FakeStatus.WAITING, FakeError.RESOURCE_IN_USE)],
         )
         buf = io.StringIO()
-        with patch("host.ble_broadcaster.sys.platform", "win32"), patch(
+        with patch("host.ble_broadcaster.WINDOWS_PLATFORM", sys.platform), patch(
+            "host.ble_broadcaster.FORCE_ANDROID_BRIDGE", False
+        ), patch(
             "host.ble_broadcaster._create_winrt_publisher", return_value=fail_pub
         ), redirect_stdout(buf):
             ok = asyncio.run(ChannelZeroBroadcaster().broadcast_command(ControlCommand.START, duration_s=0.0))
@@ -736,13 +763,48 @@ class TestPybricksAgent(unittest.TestCase):
             [(FakeStatus.WAITING, FakeError.SUCCESS), (FakeStatus.STARTED, FakeError.SUCCESS)],
         )
         buf_ok = io.StringIO()
-        with patch("host.ble_broadcaster.sys.platform", "win32"), patch(
+        with patch("host.ble_broadcaster.WINDOWS_PLATFORM", sys.platform), patch(
+            "host.ble_broadcaster.FORCE_ANDROID_BRIDGE", False
+        ), patch(
             "host.ble_broadcaster._create_winrt_publisher", return_value=ok_pub
         ), redirect_stdout(buf_ok):
             ok = asyncio.run(ChannelZeroBroadcaster().broadcast_command(ControlCommand.START, duration_s=0.0))
         self.assertTrue(ok)
         self.assertTrue(ok_pub.stopped)
         self.assertEqual(buf_ok.getvalue(), "")
+
+    def test_central_hub_stop_retries_until_silent_and_records_contact_id(self):
+        """CentralHub retries STOP when a robot keeps broadcasting, and parses Contact_ID."""
+        import asyncio
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(output_dir=tmpdir)
+            chub.handle_broadcast_packet(1, [1, 10.0, "I", "Blue", 2, "I", 2])
+            self.assertEqual(chub.current_run_entries[-1].contact_id, 2)
+            self.assertEqual(chub.current_run_entries[-1].event, EventName.INFECTION)
+
+            calls = []
+
+            async def fake_broadcast(cmd, duration_s=0.0):
+                calls.append(cmd)
+                return True
+
+            orig_sleep = asyncio.sleep
+
+            async def fake_sleep(_delay):
+                # On the first STOP attempt, Robot 7 is still broadcasting during flush
+                if len(calls) == 1:
+                    chub.handle_broadcast_packet(7, [7, 15.0, "R", "Blue", 3, "S"])
+                await orig_sleep(0)
+
+            chub.broadcaster.broadcast_command = fake_broadcast
+            with patch("host.central_hub.asyncio.sleep", side_effect=fake_sleep):
+                asyncio.run(chub.stop_all(max_attempts=3))
+
+            # Attempt 1 saw Robot 7 still broadcasting -> retried on Attempt 2 -> all silent
+            self.assertEqual(calls, [ControlCommand.STOP, ControlCommand.STOP])
+            self.assertFalse(chub.run_started)
 
 
 if __name__ == "__main__":

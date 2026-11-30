@@ -114,14 +114,28 @@ class BleBroadcaster(
 
             val callback = object : AdvertiseCallback() {
                 override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
-                    handler.post {
+                    val self = this
+                    handler.post onSuccess@{
+                        if (activeCallback !== self) return@onSuccess
                         val msg = "TX [$modeLabel]: $description\nCh $ch | $companyHex | $hex"
                         onStatusChange(true, msg)
                         onResult?.invoke(true, msg)
+
+                        if (durationMs > 0) {
+                            stopRunnable?.let { handler.removeCallbacks(it) }
+                            val runnable = Runnable {
+                                if (activeCallback !== self) return@Runnable
+                                stopBroadcastInternal(silent = true)
+                                onStatusChange(false, "Sent: $description\nCh $ch | $companyHex | $hex")
+                            }
+                            stopRunnable = runnable
+                            handler.postDelayed(runnable, durationMs)
+                        }
                     }
                 }
 
                 override fun onStartFailure(errorCode: Int) {
+                    val self = this
                     val reason = when (errorCode) {
                         ADVERTISE_FAILED_DATA_TOO_LARGE -> "Payload too large"
                         ADVERTISE_FAILED_TOO_MANY_ADVERTISERS -> "Too many active advertisers"
@@ -130,7 +144,10 @@ class BleBroadcaster(
                         ADVERTISE_FAILED_FEATURE_UNSUPPORTED -> "BLE advertising unsupported"
                         else -> "Error code $errorCode"
                     }
-                    handler.post {
+                    handler.post onFailure@{
+                        if (activeCallback !== self) return@onFailure
+                        stopRunnable?.let { handler.removeCallbacks(it) }
+                        stopRunnable = null
                         activeCallback = null
                         val msg = "BLE broadcast failed: $reason"
                         onStatusChange(false, msg)
@@ -148,15 +165,6 @@ class BleBroadcaster(
                 onStatusChange(false, msg)
                 onResult?.invoke(false, msg)
                 return@post
-            }
-
-            if (durationMs > 0) {
-                val runnable = Runnable {
-                    stopBroadcastInternal(silent = true)
-                    onStatusChange(false, "Sent: $description\nCh $ch | $companyHex | $hex")
-                }
-                stopRunnable = runnable
-                handler.postDelayed(runnable, durationMs)
             }
         }
     }

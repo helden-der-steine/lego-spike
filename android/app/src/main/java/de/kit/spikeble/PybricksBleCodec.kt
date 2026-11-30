@@ -15,7 +15,7 @@ object PybricksProtocol {
     const val LEGO_COMPANY_ID: Int = 0x0397
     const val CONTROL_CHANNEL: Int = 0
     const val MAX_ROBOTS: Int = 10
-    const val DEFAULT_BROADCAST_DURATION_MS: Long = 1800L
+    const val DEFAULT_BROADCAST_DURATION_MS: Long = 3000L
 
     // Channel 0 control commands (shared/enums.py: ControlCommand)
     const val CMD_START: Int = 1
