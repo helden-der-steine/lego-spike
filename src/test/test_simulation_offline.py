@@ -42,11 +42,9 @@ from robot.navigation import (
     BACKUP_DURATION_MS,
     DRIVE_SPEED_MM_S,
     EDGE_CONFIRM_MS,
-    MIN_OBSTACLE_BACKUP_MS,
     OBSTACLE_CLEAR_SAMPLES,
     OBSTACLE_RESUME_MM,
     OBSTACLE_STOP_MM,
-    OBSTACLE_STOP_SAMPLES,
     VALID_ZONES,
     ZONE_DEBOUNCE_SAMPLES,
     ZoneNavigator,
@@ -346,88 +344,37 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_none.state, "DRIVE")
         self.assertEqual(len(db_none.turns), 0)
 
-        # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (120 mm / 160 mm thresholds)
-        self.assertEqual(OBSTACLE_STOP_MM, 120)
-        self.assertEqual(OBSTACLE_STOP_SAMPLES, 10)
-        self.assertEqual(OBSTACLE_RESUME_MM, 160)
-        self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 5)
+        # 4. Distance sensor obstacle stop, backup, and turn away (80 mm / 100 mm thresholds)
+        self.assertEqual(OBSTACLE_STOP_MM, 80)
+        self.assertEqual(OBSTACLE_RESUME_MM, 100)
+        self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 3)
         db_obs = FakeDriveBase()
         nav_obs = ZoneNavigator("A", drive_base_obj=db_obs, has_color_sensor=True)
         nav_obs.start(now_ms=0)
-
-        # Transient single/short glitch (< OBSTACLE_STOP_SAMPLES) must NOT trigger backup
         stops_before = db_obs.stops
-        t_obs = 0
-        for _ in range(OBSTACLE_STOP_SAMPLES - 1):
-            t_obs += 20
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
-            self.assertEqual(nav_obs.state, "DRIVE")
-        # Clear reading resets the debounce counter
-        t_obs += 20
-        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
-        self.assertEqual(nav_obs.state, "DRIVE")
-        self.assertEqual(db_obs.stops, stops_before)
-
-        # Erratic 40 kHz cross-talk jumps (> OBSTACLE_MAX_JUMP_MM) must NOT trigger backup
-        for i in range(OBSTACLE_STOP_SAMPLES * 2):
-            t_obs += 20
-            jitter_mm = 50 if i % 2 == 0 else 110
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=jitter_mm)
-            self.assertEqual(nav_obs.state, "DRIVE")
-        self.assertEqual(db_obs.stops, stops_before)
-
-        # Invalid zero/negative distance readings must NOT trigger backup
-        for _ in range(OBSTACLE_STOP_SAMPLES + 2):
-            t_obs += 20
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=0)
-            self.assertEqual(nav_obs.state, "DRIVE")
-        self.assertEqual(db_obs.stops, stops_before)
-
-        # Sustained smooth obstacle (< 120 mm for OBSTACLE_STOP_SAMPLES ticks) -> stops and backs up
-        for i in range(OBSTACLE_STOP_SAMPLES):
-            t_obs += 20
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 5 - i)
+        nav_obs.step(20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.stops, stops_before + 1)
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
         self.assertEqual(len(db_obs.turns), 0)
 
         # Still inside hysteresis band (< 100 mm) -> keeps backing up
-        t_obs += 20
-        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
+        nav_obs.step(40, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
 
-        # Clearing before MIN_OBSTACLE_BACKUP_MS keeps backing up so the robot has room to turn
-        for _ in range(OBSTACLE_CLEAR_SAMPLES):
-            t_obs += 20
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
-        self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
-
-        # After MIN_OBSTACLE_BACKUP_MS, obstacle cleared (>= 160 mm) for OBSTACLE_CLEAR_SAMPLES -> TURN away
-        t_obs = nav_obs.state_start_ms + MIN_OBSTACLE_BACKUP_MS
+        # Obstacle cleared (>= 100 mm) for OBSTACLE_CLEAR_SAMPLES -> transitions to TURN away
         for i in range(OBSTACLE_CLEAR_SAMPLES):
-            nav_obs.step(t_obs + i * 20, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
-        t_obs += (OBSTACLE_CLEAR_SAMPLES - 1) * 20
+            nav_obs.step(60 + i * 20, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "TURN")
         self.assertEqual(len(db_obs.turns), 1)
         self.assertTrue(45 <= db_obs.turns[-1][0] <= 110)
 
         # Complete turn -> resumes forward drive
         db_obs.is_done = True
-        t_obs += 200
-        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
+        nav_obs.step(300, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "DRIVE")
         self.assertEqual(db_obs.drives[-1], (DRIVE_SPEED_MM_S, 0))
-
-        # Persistent obstacle during OBSTACLE_BACKUP still times out after BACKUP_DURATION_MS
-        for i in range(OBSTACLE_STOP_SAMPLES):
-            t_obs += 20
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
-        self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
-        t_obs += BACKUP_DURATION_MS
-        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
-        self.assertEqual(nav_obs.state, "TURN")
 
     def test_detect_zone_new_paper_hsv(self):
         class FakeHSV:
@@ -592,7 +539,6 @@ class TestPybricksAgent(unittest.TestCase):
         cfg = load_toml_config()
         self.assertTrue(is_dataclass(cfg))
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
-        self.assertEqual(cfg.navigation.obstacle_stop_samples, 10)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
 
@@ -604,11 +550,6 @@ class TestPybricksAgent(unittest.TestCase):
         bad_prob["simulation"]["infection_prob_per_sec"] = 1.5
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_prob)
-
-        bad_stop_samples = deepcopy(raw_toml)
-        bad_stop_samples["navigation"]["obstacle_stop_samples"] = 0
-        with self.assertRaises(ValueError):
-            validate_and_normalize(bad_stop_samples)
 
         bad_port = deepcopy(raw_toml)
         bad_port["hardware"]["left_motor_port"] = "Z"

@@ -22,12 +22,9 @@ EDGE_TURN_MAX_DEG = NAV_CONFIG.edge_turn_max_deg
 ZONE_DEBOUNCE_SAMPLES = NAV_CONFIG.zone_debounce_samples
 
 OBSTACLE_STOP_MM = NAV_CONFIG.obstacle_stop_mm
-OBSTACLE_STOP_SAMPLES = NAV_CONFIG.obstacle_stop_samples
 OBSTACLE_RESUME_MM = NAV_CONFIG.obstacle_resume_mm
 OBSTACLE_CLEAR_SAMPLES = NAV_CONFIG.obstacle_clear_samples
 
-MIN_OBSTACLE_BACKUP_MS = 500
-OBSTACLE_MAX_JUMP_MM = 35
 MIN_TURN_CHECK_MS = 100
 TURN_TIMEOUT_BUFFER_MS = 2000
 VALID_ZONES = (Zone.YELLOW, Zone.BLUE, Zone.GREEN, Zone.RED)
@@ -69,13 +66,10 @@ class ZoneNavigator:
         self.pending_count = 0
         self.edge_start_ms = None
         self.seen_cur_obstacle_backup = False
-        self.obstacle_stop_count = 0
-        self.obstacle_last_mm = None
         self.obstacle_clear_count = 0
 
     def start(self, now_ms=0):
         """Configures slow DriveBase settings and begins driving straight."""
-        self._reset_debounces()
         if self.drive_base:
             try:
                 self.drive_base.settings(
@@ -91,8 +85,6 @@ class ZoneNavigator:
         self.pending_zone = None
         self.pending_count = 0
         self.edge_start_ms = None
-        self.obstacle_stop_count = 0
-        self.obstacle_last_mm = None
 
     def _drive_reverse(self):
         if self.drive_base:
@@ -137,15 +129,6 @@ class ZoneNavigator:
             self.seen_cur_obstacle_backup = True
         elif self.seen_cur_obstacle_backup and detected is not None:
             self._start_turn(now_ms)
-            return
-
-        if now_ms - self.state_start_ms >= BACKUP_DURATION_MS:
-            self.obstacle_clear_count = 0
-            self._start_turn(now_ms)
-            return
-
-        if now_ms - self.state_start_ms < MIN_OBSTACLE_BACKUP_MS:
-            self.obstacle_clear_count = 0
             return
 
         if distance_mm is None or distance_mm >= OBSTACLE_RESUME_MM:
@@ -216,23 +199,9 @@ class ZoneNavigator:
                 self._step_obstacle_backup(now_ms, current_zone_val, detected, distance_mm)
                 return None
 
-            if self.state == NavState.DRIVE:
-                if distance_mm is not None and 0 < distance_mm < OBSTACLE_STOP_MM:
-                    if (
-                        self.obstacle_last_mm is not None
-                        and abs(distance_mm - self.obstacle_last_mm) > OBSTACLE_MAX_JUMP_MM
-                    ):
-                        # Erratic jumps between ticks indicate 40 kHz acoustic cross-talk; restart confirmation
-                        self.obstacle_stop_count = 1
-                    else:
-                        self.obstacle_stop_count += 1
-                    self.obstacle_last_mm = distance_mm
-                    if self.obstacle_stop_count >= OBSTACLE_STOP_SAMPLES:
-                        self._start_obstacle_backup(now_ms, detected == current_zone_val)
-                        return None
-                else:
-                    self.obstacle_stop_count = 0
-                    self.obstacle_last_mm = None
+            if self.state == NavState.DRIVE and distance_mm is not None and distance_mm < OBSTACLE_STOP_MM:
+                self._start_obstacle_backup(now_ms, detected == current_zone_val)
+                return None
 
             if self.state == NavState.BACKUP:
                 self._step_backup(now_ms, current_zone_val, detected)
