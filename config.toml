@@ -43,8 +43,8 @@ turn_accel_deg_s2 = 120              # Angular acceleration/deceleration (deg/s^
 
 # How long the ColorSensor must read None (dark/neutral surface) before treating it
 # as a table edge and backing up. Kept short to prevent rolling far over the edge
-# while still tolerating small seams between mats (at 35 mm/s, 120 ms ≈ 4 mm).
-edge_confirm_ms = 120
+# while tolerating mat seams, creases, and brief glare (at 35 mm/s, 180 ms ≈ 6.3 mm).
+edge_confirm_ms = 180
 # Max reverse time when backing away from a table edge; stops early
 # if the robot detects it is about to exit the opposite side of its current zone.
 backup_duration_ms = 1000
@@ -56,13 +56,13 @@ edge_turn_max_deg = 110
 zone_debounce_samples = 15
 
 # Ultrasonic obstacle avoidance uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`):
-# triggers reverse after `obstacle_stop_samples` consecutive readings below `obstacle_stop_mm`
-# (at 20 ms/tick, 6 ticks = 120 ms ≈ 3 independent ultrasonic updates, filtering 40 kHz
-# acoustic cross-talk while reacting quickly to angled robots), then backs up for at least
-# 500 ms until `obstacle_clear_samples` consecutive readings are >= `obstacle_resume_mm`
-# (or None) or `backup_duration_ms` elapses before turning away.
+# triggers reverse after `obstacle_stop_samples` consecutive consistent readings below
+# `obstacle_stop_mm` (at 20 ms/tick, 10 ticks = 200 ms ≈ 3–4 independent ultrasonic updates,
+# traveling only ~7 mm at 35 mm/s while filtering 40 kHz acoustic cross-talk), then backs up
+# for at least 500 ms until `obstacle_clear_samples` consecutive readings are >=
+# `obstacle_resume_mm` (or None) or `backup_duration_ms` elapses before turning away.
 obstacle_stop_mm = 120
-obstacle_stop_samples = 6
+obstacle_stop_samples = 10
 obstacle_resume_mm = 160
 obstacle_clear_samples = 5
 loop_tick_ms = 20                    # Main hub control loop sleep interval (50 Hz at 20 ms)

@@ -27,6 +27,7 @@ OBSTACLE_RESUME_MM = NAV_CONFIG.obstacle_resume_mm
 OBSTACLE_CLEAR_SAMPLES = NAV_CONFIG.obstacle_clear_samples
 
 MIN_OBSTACLE_BACKUP_MS = 500
+OBSTACLE_MAX_JUMP_MM = 35
 MIN_TURN_CHECK_MS = 100
 TURN_TIMEOUT_BUFFER_MS = 2000
 VALID_ZONES = (Zone.YELLOW, Zone.BLUE, Zone.GREEN, Zone.RED)
@@ -69,6 +70,7 @@ class ZoneNavigator:
         self.edge_start_ms = None
         self.seen_cur_obstacle_backup = False
         self.obstacle_stop_count = 0
+        self.obstacle_last_mm = None
         self.obstacle_clear_count = 0
 
     def start(self, now_ms=0):
@@ -90,6 +92,7 @@ class ZoneNavigator:
         self.pending_count = 0
         self.edge_start_ms = None
         self.obstacle_stop_count = 0
+        self.obstacle_last_mm = None
 
     def _drive_reverse(self):
         if self.drive_base:
@@ -214,13 +217,22 @@ class ZoneNavigator:
                 return None
 
             if self.state == NavState.DRIVE:
-                if distance_mm is not None and distance_mm < OBSTACLE_STOP_MM:
-                    self.obstacle_stop_count += 1
+                if distance_mm is not None and 0 < distance_mm < OBSTACLE_STOP_MM:
+                    if (
+                        self.obstacle_last_mm is not None
+                        and abs(distance_mm - self.obstacle_last_mm) > OBSTACLE_MAX_JUMP_MM
+                    ):
+                        # Erratic jumps between ticks indicate 40 kHz acoustic cross-talk; restart confirmation
+                        self.obstacle_stop_count = 1
+                    else:
+                        self.obstacle_stop_count += 1
+                    self.obstacle_last_mm = distance_mm
                     if self.obstacle_stop_count >= OBSTACLE_STOP_SAMPLES:
                         self._start_obstacle_backup(now_ms, detected == current_zone_val)
                         return None
                 else:
                     self.obstacle_stop_count = 0
+                    self.obstacle_last_mm = None
 
             if self.state == NavState.BACKUP:
                 self._step_backup(now_ms, current_zone_val, detected)

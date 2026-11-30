@@ -348,7 +348,7 @@ class TestPybricksAgent(unittest.TestCase):
 
         # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (120 mm / 160 mm thresholds)
         self.assertEqual(OBSTACLE_STOP_MM, 120)
-        self.assertEqual(OBSTACLE_STOP_SAMPLES, 6)
+        self.assertEqual(OBSTACLE_STOP_SAMPLES, 10)
         self.assertEqual(OBSTACLE_RESUME_MM, 160)
         self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 5)
         db_obs = FakeDriveBase()
@@ -368,10 +368,25 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_obs.state, "DRIVE")
         self.assertEqual(db_obs.stops, stops_before)
 
-        # Sustained obstacle (< 80 mm for OBSTACLE_STOP_SAMPLES ticks) -> stops and backs up
-        for _ in range(OBSTACLE_STOP_SAMPLES):
+        # Erratic 40 kHz cross-talk jumps (> OBSTACLE_MAX_JUMP_MM) must NOT trigger backup
+        for i in range(OBSTACLE_STOP_SAMPLES * 2):
             t_obs += 20
-            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+            jitter_mm = 50 if i % 2 == 0 else 110
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=jitter_mm)
+            self.assertEqual(nav_obs.state, "DRIVE")
+        self.assertEqual(db_obs.stops, stops_before)
+
+        # Invalid zero/negative distance readings must NOT trigger backup
+        for _ in range(OBSTACLE_STOP_SAMPLES + 2):
+            t_obs += 20
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=0)
+            self.assertEqual(nav_obs.state, "DRIVE")
+        self.assertEqual(db_obs.stops, stops_before)
+
+        # Sustained smooth obstacle (< 120 mm for OBSTACLE_STOP_SAMPLES ticks) -> stops and backs up
+        for i in range(OBSTACLE_STOP_SAMPLES):
+            t_obs += 20
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 5 - i)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.stops, stops_before + 1)
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
@@ -577,7 +592,7 @@ class TestPybricksAgent(unittest.TestCase):
         cfg = load_toml_config()
         self.assertTrue(is_dataclass(cfg))
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
-        self.assertEqual(cfg.navigation.obstacle_stop_samples, 6)
+        self.assertEqual(cfg.navigation.obstacle_stop_samples, 10)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
 
