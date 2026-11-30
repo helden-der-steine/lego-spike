@@ -17,11 +17,6 @@ enable_movement = true
 # hubs will spend extra ticks scanning unused BLE channels.
 max_robots = 10
 
-# Must be a 4-element permutation of Yellow, Blue, Green, Red.
-# Type "A" robots may only advance forward (+1); Type "B" only backward (-1).
-# Any other zone border is treated as disallowed and triggers a bounce.
-zone_order_cw = ["Yellow", "Blue", "Green", "Red"]
-
 # SIR epidemiological rules:
 # Once a Susceptible ('S') robot shares the same valid zone with an Infected ('I')
 # peer for `infection_contact_ms`, it rolls `random() < infection_prob_per_sec`
@@ -50,16 +45,14 @@ turn_accel_deg_s2 = 120              # Angular acceleration/deceleration (deg/s^
 # table edge and backing up. Must exceed the time to cross a seam between zones
 # (at 35 mm/s, 400 ms ≈ 14 mm).
 edge_confirm_ms = 400
-# Max reverse time when backing away from an edge or disallowed zone; stops early
+# Max reverse time when backing away from a table edge; stops early
 # if the robot detects it is about to exit the opposite side of its current zone.
 backup_duration_ms = 1000
 # Bounce turn range (degrees): Type "A" turns CW (+), Type "B" turns CCW (-).
 edge_turn_min_deg = 45
 edge_turn_max_deg = 110
-# Consecutive ticks in the allowed next zone required to commit a `change_zone` event.
+# Consecutive ticks in a new zone required to commit a `change_zone` event.
 zone_debounce_samples = 3
-# Grace window before bouncing off a disallowed zone (prevents brief seam glitches).
-disallowed_confirm_ms = 350
 
 # Ultrasonic obstacle avoidance uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`):
 # triggers reverse below `obstacle_stop_mm`, then keeps backing up until `obstacle_clear_samples`
@@ -132,56 +125,56 @@ logs_dir = "logs"                    # Output directory (relative to repo root) 
 # Any robot ID without an explicit [robots.<id>] table (or an unnumbered hub name)
 # uses [robots.default].
 [robots.default]
-agent_type = "A"                     # Fallback traversal direction ("A" = CW, "B" = CCW)
+agent_type = "A"                     # Fallback rotation direction ("A" = CW, "B" = CCW)
 initial_infected = false             # Fallback starting state (true = 'I', false = 'S')
 vaccinated = false                   # Fallback vaccination flag (formatted as "Yes"/"No" in logs)
 
 [robots.1]
-agent_type = "A"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "A"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.2]
-agent_type = "A"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "A"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = true              # Patient zero: starts Infected ('I')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.3]
-agent_type = "A"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "A"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.4]
-agent_type = "A"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "A"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.5]
-agent_type = "B"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "B"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.6]
-agent_type = "B"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "B"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.7]
-agent_type = "B"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "B"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.8]
-agent_type = "B"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "B"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.9]
-agent_type = "B"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "B"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)
 
 [robots.10]
-agent_type = "B"                     # Traversal direction ("A" = clockwise, "B" = counter-clockwise)
+agent_type = "B"                     # Rotation direction ("A" = clockwise, "B" = counter-clockwise)
 initial_infected = false             # Starts Susceptible ('S')
 vaccinated = false                   # Not vaccinated ("No" in logs)

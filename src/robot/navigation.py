@@ -1,5 +1,5 @@
 """
-Zone navigation, strict directional ring transitions, edge avoidance, and obstacle avoidance.
+Zone navigation, edge avoidance, and obstacle avoidance.
 
 Pure Python so it can run on both the Pybricks hub (MicroPython) and host unit tests.
 """
@@ -7,7 +7,7 @@ Pure Python so it can run on both the Pybricks hub (MicroPython) and host unit t
 import random
 
 from shared.enums import AgentType, NavState, Zone
-from shared.sim_config import NAV_CONFIG, ZONE_ORDER_CW
+from shared.sim_config import NAV_CONFIG
 
 # Driving & avoidance tuning parameters (loaded from config.toml)
 DRIVE_SPEED_MM_S = NAV_CONFIG.drive_speed_mm_s
@@ -20,7 +20,6 @@ BACKUP_DURATION_MS = NAV_CONFIG.backup_duration_ms
 EDGE_TURN_MIN_DEG = NAV_CONFIG.edge_turn_min_deg
 EDGE_TURN_MAX_DEG = NAV_CONFIG.edge_turn_max_deg
 ZONE_DEBOUNCE_SAMPLES = NAV_CONFIG.zone_debounce_samples
-DISALLOWED_CONFIRM_MS = NAV_CONFIG.disallowed_confirm_ms
 
 OBSTACLE_STOP_MM = NAV_CONFIG.obstacle_stop_mm
 OBSTACLE_RESUME_MM = NAV_CONFIG.obstacle_resume_mm
@@ -28,30 +27,14 @@ OBSTACLE_CLEAR_SAMPLES = NAV_CONFIG.obstacle_clear_samples
 
 MIN_TURN_CHECK_MS = 100
 TURN_TIMEOUT_BUFFER_MS = 2000
+VALID_ZONES = (Zone.YELLOW, Zone.BLUE, Zone.GREEN, Zone.RED)
 
 
-def get_allowed_next_zone(current, agent_type):
-    """
-    Returns the single allowed next zone from `current`:
-    - Type A moves clockwise: Yellow -> Blue -> Green -> Red -> Yellow
-    - Type B moves counter-clockwise: Yellow -> Red -> Green -> Blue -> Yellow
-    Returns None if `current` is not yet one of the 4 zones (e.g. '0').
-    """
-    if current not in ZONE_ORDER_CW:
-        return None
-    idx = ZONE_ORDER_CW.index(current)
-    step = 1 if agent_type == AgentType.CLOCKWISE else -1
-    return ZONE_ORDER_CW[(idx + step) % len(ZONE_ORDER_CW)]
-
-
-def is_zone_transition_allowed(current, detected, agent_type):
-    """Returns True only if moving from `current` into `detected` is permitted."""
+def is_zone_transition_allowed(current, detected):
+    """Returns True if `detected` is a valid zone different from `current`."""
     if detected is None or detected == current:
         return False
-    allowed = get_allowed_next_zone(current, agent_type)
-    if allowed is None:
-        return detected in ZONE_ORDER_CW
-    return detected == allowed
+    return detected in VALID_ZONES
 
 
 def pick_edge_turn_angle(agent_type):
@@ -66,9 +49,9 @@ def pick_edge_turn_angle(agent_type):
 
 class ZoneNavigator:
     """
-    Drives slowly inside the current zone, allows transitions ONLY into the
-    next zone in the configured direction (A: clockwise, B: counter-clockwise),
-    and backs up + turns away when hitting an edge, disallowed zone, or obstacle.
+    Drives slowly across zones, allows transitions into any valid zone regardless
+    of agent type, and backs up + turns away in the configured rotation direction
+    (A: clockwise, B: counter-clockwise) when hitting an edge or obstacle.
     """
 
     def __init__(self, agent_type, drive_base_obj=None, has_color_sensor=True):
@@ -82,7 +65,6 @@ class ZoneNavigator:
         self.pending_zone = None
         self.pending_count = 0
         self.edge_start_ms = None
-        self.disallowed_start_ms = None
         self.seen_cur_obstacle_backup = False
         self.obstacle_clear_count = 0
 
@@ -103,7 +85,6 @@ class ZoneNavigator:
         self.pending_zone = None
         self.pending_count = 0
         self.edge_start_ms = None
-        self.disallowed_start_ms = None
 
     def _drive_reverse(self):
         if self.drive_base:
@@ -179,7 +160,6 @@ class ZoneNavigator:
         if detected is None:
             self.pending_zone = None
             self.pending_count = 0
-            self.disallowed_start_ms = None
             if movement_enabled and self.has_color_sensor and current_zone_val != Zone.UNKNOWN:
                 if self.edge_start_ms is None:
                     self.edge_start_ms = now_ms
@@ -192,11 +172,9 @@ class ZoneNavigator:
         if detected == current_zone_val:
             self.pending_zone = None
             self.pending_count = 0
-            self.disallowed_start_ms = None
             return None
 
-        if is_zone_transition_allowed(current_zone_val, detected, self.agent_type):
-            self.disallowed_start_ms = None
+        if is_zone_transition_allowed(current_zone_val, detected):
             if detected == self.pending_zone:
                 self.pending_count += 1
             else:
@@ -207,20 +185,14 @@ class ZoneNavigator:
                 return detected
             return None
 
-        # Disallowed zone border: do not enter; back up and turn away after confirmation
         self.pending_zone = None
         self.pending_count = 0
-        if movement_enabled:
-            if self.disallowed_start_ms is None:
-                self.disallowed_start_ms = now_ms
-            elif now_ms - self.disallowed_start_ms >= DISALLOWED_CONFIRM_MS:
-                self._start_backup(now_ms)
         return None
 
     def step(self, now_ms, current_zone_val, detected, movement_enabled=True, distance_mm=None):
         """
         Advances movement and zone transition state by one tick.
-        Returns the new zone name if an allowed zone transition occurred, else None.
+        Returns the new zone name if a zone transition occurred, else None.
         """
         if movement_enabled:
             if self.state == NavState.OBSTACLE_BACKUP:

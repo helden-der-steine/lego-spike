@@ -5,7 +5,7 @@ Validates types, allowed values, and ranges on the host PC so invalid settings
 fail fast before running experiments or deploying to SPIKE Prime hubs.
 """
 
-from shared.enums import AgentType, PortLetter, Zone
+from shared.enums import AgentType, PortLetter
 from shared.models import (
     AppConfig,
     BlueHSVConfig,
@@ -85,17 +85,9 @@ def _validate_robot_entry(entry, path):
 
 
 def _validate_simulation(raw_sim):
-    valid_zones = {z for z in Zone if z != Zone.UNKNOWN}
-    zone_order = raw_sim.get("zone_order_cw")
-    if not isinstance(zone_order, list) or len(zone_order) != len(valid_zones) or set(zone_order) != valid_zones:
-        raise ValueError(
-            f"Config 'simulation.zone_order_cw' must be a permutation of {sorted(str(z) for z in valid_zones)}"
-        )
-
     return SimulationConfig(
         enable_movement=_require_bool(raw_sim, "enable_movement", "simulation"),
         max_robots=_require_int(raw_sim, "max_robots", "simulation", min_val=1, max_val=20),
-        zone_order_cw=tuple(Zone(z) for z in zone_order),
         infection_contact_ms=_require_int(raw_sim, "infection_contact_ms", "simulation", min_val=0),
         infection_check_interval_ms=_require_int(
             raw_sim, "infection_check_interval_ms", "simulation", min_val=1
@@ -126,7 +118,6 @@ def _validate_navigation(raw_nav):
         edge_turn_min_deg=min_deg,
         edge_turn_max_deg=max_deg,
         zone_debounce_samples=_require_int(raw_nav, "zone_debounce_samples", "navigation", min_val=1),
-        disallowed_confirm_ms=_require_int(raw_nav, "disallowed_confirm_ms", "navigation", min_val=0),
         obstacle_stop_mm=stop_mm,
         obstacle_resume_mm=resume_mm,
         obstacle_clear_samples=_require_int(raw_nav, "obstacle_clear_samples", "navigation", min_val=1),

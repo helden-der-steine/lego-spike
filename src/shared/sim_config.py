@@ -28,7 +28,6 @@ ENABLE_MOVEMENT = SIM_CONFIG.enable_movement
 MAX_ROBOTS = SIM_CONFIG.max_robots
 DEFAULT_ROBOT_STATS = CONFIG.default_robot
 ROBOT_STATS = [None] + [CONFIG.robot_for(rid) for rid in range(1, MAX_ROBOTS + 1)]
-ZONE_ORDER_CW = SIM_CONFIG.zone_order_cw
 
 # SIR simulation timing & probability parameters
 INFECTION_CONTACT_MS = SIM_CONFIG.infection_contact_ms

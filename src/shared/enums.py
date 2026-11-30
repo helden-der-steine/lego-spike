@@ -10,7 +10,7 @@ from shared._compat import IntEnum, StrEnum
 
 
 class AgentType(StrEnum):
-    """Robot traversal direction around the 4-zone ring."""
+    """Robot rotation direction when turning away from edges or obstacles."""
 
     CLOCKWISE = "A"
     COUNTER_CLOCKWISE = "B"

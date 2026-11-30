@@ -7,6 +7,9 @@ Code under `src/robot/`, `src/shared/`, and `src/run_*.py` runs on LEGO SPIKE Pr
 - **No Host-Only Stdlib Imports in Hub Code**: Never directly import `typing`, `enum`, `dataclasses`, `tomllib`, `pathlib`, or `os` at top level in code executed by the hubs.
   - Import `dataclass`, `IntEnum`, and `StrEnum` from `shared._compat` (which handles `TYPE_CHECKING` and MicroPython fallbacks).
   - Read configuration through `shared.sim_config` (`CONFIG`, `SIM_CONFIG`, `NAV_CONFIG`, `HW_CONFIG`), which falls back to `shared.generated_config` on the hub.
+- **MicroPython Builtin & Runtime Limits (Pybricks `mpconfigport.h`)**:
+  - Pybricks sets `MICROPY_PY_BUILTINS_PROPERTY (0)`: **never** use `@property` or reference `property` in hub/shared code.
+  - Pybricks sets `MICROPY_CPYTHON_COMPAT (0)`: **never** access `.__dict__`, `.__name__`, or `delattr` on classes/instances in hub/shared code (use `dir(obj)` + `getattr(obj, k)` instead).
 - **MicroPython Syntax Limits (`mpy-cross` v5 & v6)**:
   - Do **not** use `!r`, `!s`, or `!a` conversion flags inside f-strings (use `repr(val)` instead).
   - Do **not** split a single f-string across adjacent implicit string literals (`f"a" f"b"`); use one f-string or `+`.

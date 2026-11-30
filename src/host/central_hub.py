@@ -199,7 +199,7 @@ class CentralHub:
                 zone=zone,
                 sir_state=sir_state,
                 agent_type=stats.agent_type,
-                vaccinated=stats.vaccinated_label,
+                vaccinated=stats.vaccinated_label(),
             )
             self.record_entry(entry, seq_num=seq_num)
 

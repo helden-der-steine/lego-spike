@@ -59,7 +59,7 @@ CSV_HEADER = "Time_Stamp,ID,Event,Zone,SIR_State,Contact_ID,Agent_Type,Vaccinate
 _probe_hub = PrimeHub()
 HUB_NAME = get_hub_name(_probe_hub)
 ROBOT_ID, AGENT_TYPE, INITIAL_INFECTED = config_from_hub_name(HUB_NAME)
-VACCINATED = get_robot_stats(ROBOT_ID).vaccinated_label
+VACCINATED = get_robot_stats(ROBOT_ID).vaccinated_label()
 BROADCAST_CHANNEL = ROBOT_ID
 del _probe_hub
 gc.collect()
