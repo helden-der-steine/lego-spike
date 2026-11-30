@@ -4,3 +4,8 @@ logs/
 .DS_Store
 .venv
 src/shared/generated_config.py
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
