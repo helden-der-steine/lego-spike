@@ -12,7 +12,6 @@ NO_CONTACT_ID = "—"
 class SimulationConfig:
     enable_movement: bool = True
     max_robots: int = 10
-    zone_order_cw: tuple[Zone, ...] = (Zone.YELLOW, Zone.BLUE, Zone.GREEN, Zone.RED)
     infection_contact_ms: int = 30000
     infection_check_interval_ms: int = 1000
     infection_prob_per_sec: float = 0.05
@@ -33,7 +32,6 @@ class NavigationConfig:
     edge_turn_min_deg: int = 45
     edge_turn_max_deg: int = 110
     zone_debounce_samples: int = 3
-    disallowed_confirm_ms: int = 350
     obstacle_stop_mm: int = 80
     obstacle_resume_mm: int = 100
     obstacle_clear_samples: int = 3
@@ -118,7 +116,6 @@ class RobotConfig:
     initial_infected: bool = False
     vaccinated: bool = False
 
-    @property
     def vaccinated_label(self) -> VaccinatedStatus:
         """Human-readable vaccination label emitted in telemetry logs."""
         return VaccinatedStatus.YES if self.vaccinated else VaccinatedStatus.NO

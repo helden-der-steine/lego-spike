@@ -40,15 +40,14 @@ from host.log_saver import save_json_log
 from robot.hardware import ICON_I, ICON_R, ICON_S, ICON_V, detect_zone
 from robot.navigation import (
     BACKUP_DURATION_MS,
-    DISALLOWED_CONFIRM_MS,
     DRIVE_SPEED_MM_S,
     EDGE_CONFIRM_MS,
     OBSTACLE_CLEAR_SAMPLES,
     OBSTACLE_RESUME_MM,
     OBSTACLE_STOP_MM,
+    VALID_ZONES,
     ZONE_DEBOUNCE_SAMPLES,
     ZoneNavigator,
-    get_allowed_next_zone,
     is_zone_transition_allowed,
     pick_edge_turn_angle,
 )
@@ -68,7 +67,6 @@ from shared.sim_config import (
     LOG_INTERVAL_MS,
     RECOVERY_DURATION_MS,
     ROBOT_STATS,
-    ZONE_ORDER_CW,
     config_from_hub_name,
     get_robot_stats,
     parse_robot_id,
@@ -190,7 +188,7 @@ class TestPybricksAgent(unittest.TestCase):
             self.assertIsInstance(ROBOT_STATS[rid], RobotConfig)
             self.assertIn(ROBOT_STATS[rid].agent_type, ("A", "B"))
             self.assertIsInstance(ROBOT_STATS[rid].initial_infected, bool)
-            self.assertIn(ROBOT_STATS[rid].vaccinated_label, ("Yes", "No"))
+            self.assertIn(ROBOT_STATS[rid].vaccinated_label(), ("Yes", "No"))
 
         self.assertEqual(parse_robot_id("Held 1"), 1)
         self.assertEqual(parse_robot_id("Held 10"), 10)
@@ -202,35 +200,24 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(config_from_hub_name("Held 5"), (5, "B", False))
         self.assertEqual(config_from_hub_name("Held 10"), (10, "B", False))
 
-    def test_zone_order_and_allowed_transitions(self):
+    def test_zone_transitions_and_turn_directions(self):
         self.assertTrue(ENABLE_MOVEMENT)
         self.assertLessEqual(DRIVE_SPEED_MM_S, 50)
-        self.assertEqual(ZONE_ORDER_CW, ("Yellow", "Blue", "Green", "Red"))
+        self.assertEqual(VALID_ZONES, ("Yellow", "Blue", "Green", "Red"))
 
-        # Type A: strictly clockwise
-        cw_pairs = [("Yellow", "Blue"), ("Blue", "Green"), ("Green", "Red"), ("Red", "Yellow")]
-        for cur, nxt in cw_pairs:
-            self.assertEqual(get_allowed_next_zone(cur, "A"), nxt)
-            self.assertTrue(is_zone_transition_allowed(cur, nxt, "A"))
-            for other in ZONE_ORDER_CW:
-                if other != nxt:
-                    self.assertFalse(is_zone_transition_allowed(cur, other, "A"))
-
-        # Type B: strictly counter-clockwise
-        ccw_pairs = [("Yellow", "Red"), ("Red", "Green"), ("Green", "Blue"), ("Blue", "Yellow")]
-        for cur, nxt in ccw_pairs:
-            self.assertEqual(get_allowed_next_zone(cur, "B"), nxt)
-            self.assertTrue(is_zone_transition_allowed(cur, nxt, "B"))
-            for other in ZONE_ORDER_CW:
-                if other != nxt:
-                    self.assertFalse(is_zone_transition_allowed(cur, other, "B"))
+        # Any valid zone may transition to any other valid zone (no agent-type zone restriction)
+        for cur in VALID_ZONES:
+            self.assertFalse(is_zone_transition_allowed(cur, cur))
+            self.assertFalse(is_zone_transition_allowed(cur, None))
+            for other in VALID_ZONES:
+                if other != cur:
+                    self.assertTrue(is_zone_transition_allowed(cur, other))
 
         # Initial unknown zone '0' allows entering any valid zone
-        for z in ZONE_ORDER_CW:
-            self.assertTrue(is_zone_transition_allowed("0", z, "A"))
-            self.assertTrue(is_zone_transition_allowed("0", z, "B"))
+        for z in VALID_ZONES:
+            self.assertTrue(is_zone_transition_allowed("0", z))
 
-        # Edge turn angles: 45..110 deg, clockwise (+) for A, counter-clockwise (-) for B
+        # Edge/obstacle turn angles: 45..110 deg, clockwise (+) for A, counter-clockwise (-) for B
         for _ in range(50):
             ang_a = pick_edge_turn_angle("A")
             self.assertGreaterEqual(ang_a, 45)
@@ -263,39 +250,24 @@ class TestPybricksAgent(unittest.TestCase):
             def stop(self):
                 self.stops += 1
 
-        # 1. Type A moves Yellow -> Blue, rejects Yellow -> Red (turns +45..+110)
+        # 1. Type A can freely move to any zone (both Yellow -> Red and Yellow -> Blue)
         db_a = FakeDriveBase()
         nav_a = ZoneNavigator("A", drive_base_obj=db_a, has_color_sensor=True)
         nav_a.start(now_ms=0)
         self.assertEqual(db_a.drives[-1], (DRIVE_SPEED_MM_S, 0))
 
-        # Disallowed zone (Red from Yellow for Type A) triggers backup & CW turn after DISALLOWED_CONFIRM_MS
-        t = 20
-        nav_a.step(t, "Yellow", "Red")
+        t = 0
+        for i in range(ZONE_DEBOUNCE_SAMPLES):
+            t += 20
+            res = nav_a.step(t, "Yellow", "Red")
+            if i < ZONE_DEBOUNCE_SAMPLES - 1:
+                self.assertIsNone(res)
+            else:
+                self.assertEqual(res, "Red")
         self.assertEqual(nav_a.state, "DRIVE")
-        t += DISALLOWED_CONFIRM_MS
-        res = nav_a.step(t, "Yellow", "Red")
-        self.assertIsNone(res)
-        self.assertEqual(nav_a.state, "BACKUP")
-        self.assertEqual(db_a.drives[-1], (-DRIVE_SPEED_MM_S, 0))
+        self.assertEqual(len(db_a.turns), 0)
 
-        # Complete backup -> enters TURN with +45..+110 deg
-        t += BACKUP_DURATION_MS
-        nav_a.step(t, "Yellow", "Yellow")
-        self.assertEqual(nav_a.state, "TURN")
-        self.assertEqual(len(db_a.turns), 1)
-        turn_angle, wait_flag = db_a.turns[-1]
-        self.assertFalse(wait_flag)
-        self.assertTrue(45 <= turn_angle <= 110)
-
-        # Complete turn -> resumes slow forward drive
-        db_a.is_done = True
-        t += 200
-        nav_a.step(t, "Yellow", "Yellow")
-        self.assertEqual(nav_a.state, "DRIVE")
-        self.assertEqual(db_a.drives[-1], (DRIVE_SPEED_MM_S, 0))
-
-        # Crossing a seam (< EDGE_CONFIRM_MS) into allowed Blue commits without backing up
+        # Crossing a seam (< EDGE_CONFIRM_MS) into another zone commits without backing up
         for _ in range(6):
             t += 50
             self.assertIsNone(nav_a.step(t, "Yellow", None))
@@ -309,21 +281,50 @@ class TestPybricksAgent(unittest.TestCase):
                 self.assertEqual(res, "Blue")
         self.assertEqual(nav_a.state, "DRIVE")
 
-        # Brief seam misclassification (e.g. Yellow for 150ms on Green->Red seam) must NOT stop Green->Red
-        nav_a.step(t + 20, "Green", "Yellow")
-        nav_a.step(t + 120, "Green", "Yellow")
+        # Brief seam misclassification (< ZONE_DEBOUNCE_SAMPLES) does not commit the wrong zone
+        self.assertIsNone(nav_a.step(t + 20, "Green", "Yellow"))
+        self.assertIsNone(nav_a.step(t + 40, "Green", "Yellow"))
         self.assertEqual(nav_a.state, "DRIVE")
         for i in range(ZONE_DEBOUNCE_SAMPLES):
-            res = nav_a.step(t + 140 + i * 20, "Green", "Red")
+            res = nav_a.step(t + 60 + i * 20, "Green", "Red")
         self.assertEqual(res, "Red")
 
-        # 2. Type B hitting outer edge backs up, turns -45..-110, stops backup early if crossing back out
+        # Type A hitting outer edge backs up and turns CW (+45..+110)
+        t += 200
+        nav_a.step(t, "Red", None)
+        self.assertEqual(nav_a.state, "DRIVE")
+        t += EDGE_CONFIRM_MS
+        nav_a.step(t, "Red", None)
+        self.assertEqual(nav_a.state, "BACKUP")
+        self.assertEqual(db_a.drives[-1], (-DRIVE_SPEED_MM_S, 0))
+
+        t += BACKUP_DURATION_MS
+        nav_a.step(t, "Red", "Red")
+        self.assertEqual(nav_a.state, "TURN")
+        self.assertEqual(len(db_a.turns), 1)
+        turn_angle, wait_flag = db_a.turns[-1]
+        self.assertFalse(wait_flag)
+        self.assertTrue(45 <= turn_angle <= 110)
+
+        # Complete turn -> resumes slow forward drive
+        db_a.is_done = True
+        t += 200
+        nav_a.step(t, "Red", "Red")
+        self.assertEqual(nav_a.state, "DRIVE")
+        self.assertEqual(db_a.drives[-1], (DRIVE_SPEED_MM_S, 0))
+
+        # 2. Type B can also enter any zone freely; hitting outer edge backs up and turns CCW (-45..-110)
         db_b = FakeDriveBase()
         nav_b = ZoneNavigator("B", drive_base_obj=db_b, has_color_sensor=True)
         nav_b.start(now_ms=0)
-        nav_b.step(20, "Red", None)
+        for i in range(ZONE_DEBOUNCE_SAMPLES):
+            res = nav_b.step(20 + i * 20, "Yellow", "Blue")
+        self.assertEqual(res, "Blue")
         self.assertEqual(nav_b.state, "DRIVE")
-        t = 20 + EDGE_CONFIRM_MS
+
+        nav_b.step(100, "Red", None)
+        self.assertEqual(nav_b.state, "DRIVE")
+        t = 100 + EDGE_CONFIRM_MS
         nav_b.step(t, "Red", None)
         self.assertEqual(nav_b.state, "BACKUP")
         # Re-enters Red during backup, then hits opposite border -> turns immediately
@@ -571,6 +572,86 @@ class TestPybricksAgent(unittest.TestCase):
                 self.assertIn("robot.navigation", finder.modules)
                 self.assertIn("robot.sir_simulation", finder.modules)
                 self.assertIn("shared.protocol", finder.modules)
+
+    def test_micropython_compat_shim_and_hub_runtime_constraints(self):
+        """Verifies hub/shared code works under Pybricks MicroPython (no property, __dict__, or __name__)."""
+        import ast
+        import builtins
+        from host.config_sync import sync_hub_config
+        from shared._compat import _fallback_dataclass
+
+        sync_hub_config()
+
+        # 1. Static check: hub-executed files must not use Pybricks-disabled builtins/attributes
+        hub_files = [
+            SRC_DIR / "run_robot.py",
+            SRC_DIR / "run_color_sensor_logger.py",
+            SRC_DIR / "shared" / "_compat.py",
+            SRC_DIR / "shared" / "enums.py",
+            SRC_DIR / "shared" / "models.py",
+            SRC_DIR / "shared" / "generated_config.py",
+            SRC_DIR / "shared" / "sim_config.py",
+            SRC_DIR / "shared" / "protocol.py",
+            SRC_DIR / "robot" / "hardware.py",
+            SRC_DIR / "robot" / "navigation.py",
+            SRC_DIR / "robot" / "sir_simulation.py",
+            SRC_DIR / "robot" / "controller.py",
+        ]
+        forbidden_builtins = {"property", "delattr", "filter", "frozenset"}
+        forbidden_attrs = {"__dict__", "__name__"}
+
+        for fpath in hub_files:
+            tree = ast.parse(fpath.read_text(encoding="utf-8"), filename=str(fpath))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Name) and node.id in forbidden_builtins:
+                    self.fail(f"{fpath.name}:{node.lineno} uses Pybricks-disabled builtin '{node.id}'")
+                if isinstance(node, ast.Attribute) and node.attr in forbidden_attrs:
+                    self.fail(f"{fpath.name}:{node.lineno} accesses Pybricks-disabled '.{node.attr}'")
+
+        # 2. Execute shared.enums -> shared.models -> shared.generated_config under simulated MicroPython
+        #    where stdlib enum/dataclasses/property do not exist.
+        mpy_builtins = {k: getattr(builtins, k) for k in dir(builtins) if k not in forbidden_builtins}
+        orig_import = builtins.__import__
+
+        def _mpy_import(name, globals=None, locals=None, fromlist=(), level=0):
+            if name in ("enum", "dataclasses"):
+                raise ImportError(f"no module named '{name}'")
+            if name in fake_modules:
+                return fake_modules[name]
+            return orig_import(name, globals, locals, fromlist, level)
+
+        mpy_builtins["__import__"] = _mpy_import
+
+        class _FakeModule:
+            def __init__(self, ns):
+                self.__dict__.update(ns)
+
+        fake_modules = {}
+        for mod_name, rel_path in [
+            ("shared._compat", SRC_DIR / "shared" / "_compat.py"),
+            ("shared.enums", SRC_DIR / "shared" / "enums.py"),
+            ("shared.models", SRC_DIR / "shared" / "models.py"),
+            ("shared.generated_config", SRC_DIR / "shared" / "generated_config.py"),
+        ]:
+            ns = {"__builtins__": mpy_builtins, "__name__": mod_name}
+            exec(compile(rel_path.read_text(encoding="utf-8"), str(rel_path), "exec"), ns)
+            fake_modules[mod_name] = _FakeModule(ns)
+
+        cfg = fake_modules["shared.generated_config"].CONFIG
+        self.assertEqual(cfg.robot_for(2).initial_infected, True)
+        self.assertEqual(cfg.robot_for(2).agent_type, "A")
+        self.assertEqual(cfg.robot_for(2).vaccinated_label(), "No")
+        self.assertEqual(cfg.robot_for(1).initial_infected, False)
+        self.assertEqual(cfg.robot_for(5).agent_type, "B")
+        self.assertIn("initial_infected=True", repr(cfg.robot_for(2)))
+
+        # Verify _fallback_dataclass directly on PeerStatus and TelemetryEntry
+        entry = fake_modules["shared.models"].TelemetryEntry(robot_id=2, sir_state="I", zone="Red")
+        self.assertEqual(entry.to_dict()["SIR_State"], "I")
+        peer = fake_modules["shared.models"].PeerStatus(state="I", zone="Red", last_seen_ms=1000)
+        self.assertIsNone(peer.contact_start_ms)
+        self.assertEqual(peer.state, "I")
+        self.assertIsNotNone(_fallback_dataclass)
 
 
 if __name__ == "__main__":

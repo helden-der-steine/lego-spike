@@ -33,7 +33,7 @@ MODEL_IMPORTS = (
 )
 
 
-ENUM_IMPORTS = ("AgentType", "PortLetter", "Zone")
+ENUM_IMPORTS = ("AgentType", "PortLetter")
 
 
 def _format_value(val: object, indent: int = 0) -> str:
