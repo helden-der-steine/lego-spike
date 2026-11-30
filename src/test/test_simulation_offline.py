@@ -347,32 +347,37 @@ class TestPybricksAgent(unittest.TestCase):
 
         # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (80 mm / 100 mm thresholds)
         self.assertEqual(OBSTACLE_STOP_MM, 80)
-        self.assertEqual(OBSTACLE_STOP_SAMPLES, 3)
+        self.assertEqual(OBSTACLE_STOP_SAMPLES, 10)
         self.assertEqual(OBSTACLE_RESUME_MM, 100)
+        self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 5)
         db_obs = FakeDriveBase()
         nav_obs = ZoneNavigator("A", drive_base_obj=db_obs, has_color_sensor=True)
         nav_obs.start(now_ms=0)
 
         # Transient single/short glitch (< OBSTACLE_STOP_SAMPLES) must NOT trigger backup
         stops_before = db_obs.stops
-        for i in range(OBSTACLE_STOP_SAMPLES - 1):
-            nav_obs.step(20 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+        t_obs = 0
+        for _ in range(OBSTACLE_STOP_SAMPLES - 1):
+            t_obs += 20
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
             self.assertEqual(nav_obs.state, "DRIVE")
         # Clear reading resets the debounce counter
-        nav_obs.step(80, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
+        t_obs += 20
+        nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "DRIVE")
         self.assertEqual(db_obs.stops, stops_before)
 
         # Sustained obstacle (< 80 mm for OBSTACLE_STOP_SAMPLES ticks) -> stops and backs up
-        for i in range(OBSTACLE_STOP_SAMPLES):
-            nav_obs.step(100 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+        for _ in range(OBSTACLE_STOP_SAMPLES):
+            t_obs += 20
+            nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.stops, stops_before + 1)
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
         self.assertEqual(len(db_obs.turns), 0)
 
         # Still inside hysteresis band (< 100 mm) -> keeps backing up
-        t_obs = 100 + OBSTACLE_STOP_SAMPLES * 20
+        t_obs += 20
         nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
@@ -564,7 +569,7 @@ class TestPybricksAgent(unittest.TestCase):
         cfg = load_toml_config()
         self.assertTrue(is_dataclass(cfg))
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
-        self.assertEqual(cfg.navigation.obstacle_stop_samples, 3)
+        self.assertEqual(cfg.navigation.obstacle_stop_samples, 10)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
 

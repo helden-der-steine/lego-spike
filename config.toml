@@ -57,13 +57,14 @@ zone_debounce_samples = 15
 
 # Ultrasonic obstacle avoidance uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`):
 # triggers reverse after `obstacle_stop_samples` consecutive readings below `obstacle_stop_mm`
-# (filtering single-tick acoustic cross-talk between robots), then keeps backing up until
-# `obstacle_clear_samples` consecutive readings are >= `obstacle_resume_mm` (or None) or
-# `backup_duration_ms` elapses before turning away.
+# (at 20 ms/tick, 10 ticks = 200 ms ≈ 4–6 independent ultrasonic updates, filtering 40 kHz
+# acoustic cross-talk between robots while traveling only ~7 mm at 35 mm/s), then keeps backing
+# up until `obstacle_clear_samples` consecutive readings are >= `obstacle_resume_mm` (or None)
+# or `backup_duration_ms` elapses before turning away.
 obstacle_stop_mm = 80
-obstacle_stop_samples = 3
+obstacle_stop_samples = 10
 obstacle_resume_mm = 100
-obstacle_clear_samples = 3
+obstacle_clear_samples = 5
 loop_tick_ms = 20                    # Main hub control loop sleep interval (50 Hz at 20 ms)
 
 [hardware]
