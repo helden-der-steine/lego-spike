@@ -34,6 +34,7 @@ class NavigationConfig:
     zone_debounce_samples: int = 3
     obstacle_stop_mm: int = 80
     obstacle_resume_mm: int = 100
+    obstacle_trigger_samples: int = 3
     obstacle_clear_samples: int = 3
     loop_tick_ms: int = 20
 
@@ -104,7 +105,7 @@ class HardwareConfig:
 class HostConfig:
     inactivity_timeout_ms: int = 15000
     no_infected_end_ms: int = 5000
-    broadcast_duration_ms: int = 1800
+    broadcast_duration_ms: int = 3000
     poll_interval_ms: int = 500
     post_stop_flush_ms: int = 500
     logs_dir: str = "logs"

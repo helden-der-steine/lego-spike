@@ -283,7 +283,7 @@ class ChannelZeroBroadcaster:
             pub.start()
             self._publisher = pub
             await asyncio.sleep(duration_s)
-            return _check_publish_outcome(self.channel, payload, pub, status_events)
+            return _check_publish_outcome(channel, payload, pub, status_events)
         except Exception as exc:
             # Fallback to USB-connected Android bridge if Windows BLE advertising fails
             ok, msg = await asyncio.to_thread(

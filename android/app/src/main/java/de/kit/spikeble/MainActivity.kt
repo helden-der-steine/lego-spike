@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         continuousSwitch = Switch(this).apply {
-            text = "Continuous TX (off = 1.8s burst)  "
+            text = "Continuous TX (off = 3.0s burst)  "
             isChecked = false
         }
         modeRow.addView(continuousSwitch, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

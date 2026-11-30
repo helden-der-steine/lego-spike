@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 logs/
+graphs/
 .DS_Store
 .venv
 src/shared/generated_config.py

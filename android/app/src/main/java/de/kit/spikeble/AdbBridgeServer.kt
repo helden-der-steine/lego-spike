@@ -48,7 +48,13 @@ class AdbBridgeServer(
                     } catch (_: Exception) {
                         break
                     }
-                    handleClient(client)
+                    try {
+                        handleClient(client)
+                    } catch (e: Exception) {
+                        if (running.get()) {
+                            onBridgeEvent("Bridge client error: ${e.message}")
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 if (running.get()) {

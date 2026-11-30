@@ -142,11 +142,12 @@ def init_drive_base():
     found_motors = []
     for port in SCAN_PORTS:
         try:
-            found_motors.append(Motor(port))
+            direction = Direction.COUNTERCLOCKWISE if len(found_motors) == 0 else Direction.CLOCKWISE
+            found_motors.append(Motor(port, direction))
+            if len(found_motors) == 2:
+                return DriveBase(found_motors[0], found_motors[1], WHEEL_DIAMETER_MM, AXLE_TRACK_MM)
         except Exception:
             pass
-    if len(found_motors) >= 2:
-        return DriveBase(found_motors[0], found_motors[1], WHEEL_DIAMETER_MM, AXLE_TRACK_MM)
 
     print("No motors found! Running in simulation/logging only mode.")
     return None

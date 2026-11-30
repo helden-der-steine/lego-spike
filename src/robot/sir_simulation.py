@@ -75,7 +75,7 @@ class SIRSimulation:
             peer.last_roll_ms = now_ms
             return True
         if now_ms - peer.last_roll_ms >= INFECTION_CHECK_INTERVAL_MS:
-            peer.last_roll_ms += INFECTION_CHECK_INTERVAL_MS
+            peer.last_roll_ms = now_ms
             return True
         return False
 

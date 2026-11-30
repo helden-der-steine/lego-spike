@@ -52,6 +52,7 @@ from shared.sim_config import (
 )
 
 LOOP_TICK_MS = NAV_CONFIG.loop_tick_ms
+EVENT_BROADCAST_HOLD_MS = 1000
 HUB_LOG_FILENAME = "log.json"
 CSV_HEADER = "Time_Stamp,ID,Event,Zone,SIR_State,Contact_ID,Agent_Type,Vaccinated"
 
@@ -110,8 +111,12 @@ def log_sample(event_name=EventName.SAMPLE, contact_id=NO_CONTACT_ID):
     ))
 
     event_code = event_code_from_name(event_name)
+    if isinstance(contact_id, int) and not isinstance(contact_id, bool):
+        payload = (ROBOT_ID, elapsed_s, sim.sir_state, sim.current_zone, seq_num, event_code, contact_id)
+    else:
+        payload = (ROBOT_ID, elapsed_s, sim.sir_state, sim.current_zone, seq_num, event_code)
     try:
-        ble.broadcast((ROBOT_ID, elapsed_s, sim.sir_state, sim.current_zone, seq_num, event_code))
+        ble.broadcast(payload)
     except Exception:
         pass
 
@@ -141,10 +146,11 @@ def observe_peers(now_ms):
 
 
 def _matches_command(obs, int_cmd, str_cmd):
-    if obs == int_cmd or obs == str_cmd:
+    if (not isinstance(obs, bool) and obs == int_cmd) or obs == str_cmd:
         return True
     if isinstance(obs, tuple) and len(obs) > 0:
-        return obs[0] == int_cmd or obs[0] == str_cmd
+        first = obs[0]
+        return (not isinstance(first, bool) and first == int_cmd) or first == str_cmd
     return False
 
 
@@ -238,6 +244,7 @@ def main():
         navigator.start(now_ms=0)
 
     last_log_ms = 0
+    last_event_ms = -EVENT_BROADCAST_HOLD_MS
 
     while True:
         if check_laptop_command() == ControlCommand.STOP:
@@ -260,6 +267,7 @@ def main():
             sim.current_zone = new_zone
             sim.clear_peer_contact()
             log_sample(EventName.CHANGE_ZONE)
+            last_event_ms = now_ms
 
         # 1. Peer observation and co-location infection check
         observe_peers(now_ms)
@@ -268,15 +276,17 @@ def main():
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_INFECTION_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.INFECTION, contact_id=contact_id)
+            last_event_ms = now_ms
 
         # 2. Recovery check
         if sim.check_recovery(now_ms):
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_RECOVERY_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.RECOVERY)
+            last_event_ms = now_ms
 
-        # 3. Periodic telemetry snapshot
-        if now_ms - last_log_ms >= LOG_INTERVAL_MS:
+        # 3. Periodic telemetry snapshot (defer briefly after an event so host BLE catches it)
+        if now_ms - last_log_ms >= LOG_INTERVAL_MS and now_ms - last_event_ms >= EVENT_BROADCAST_HOLD_MS:
             log_sample(EventName.SAMPLE)
             last_log_ms = now_ms
 
