@@ -51,17 +51,18 @@ backup_duration_ms = 1000
 # Bounce turn range (degrees): Type "A" turns CW (+), Type "B" turns CCW (-).
 edge_turn_min_deg = 45
 edge_turn_max_deg = 110
-# Consecutive ticks in a new zone required to commit a `change_zone` event.
-zone_debounce_samples = 3
+# Consecutive ticks in a new zone required to commit a `change_zone` event
+# (at 20 ms/tick and 35 mm/s, 15 ticks ≈ 300 ms / 10.5 mm — filters Red↔Green seam blends).
+zone_debounce_samples = 15
 
 # Ultrasonic obstacle avoidance uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`):
-# triggers reverse after `obstacle_trigger_samples` consecutive readings below `obstacle_stop_mm`
+# triggers reverse after `obstacle_stop_samples` consecutive readings below `obstacle_stop_mm`
 # (filtering single-tick acoustic cross-talk between robots), then keeps backing up until
 # `obstacle_clear_samples` consecutive readings are >= `obstacle_resume_mm` (or None) or
 # `backup_duration_ms` elapses before turning away.
 obstacle_stop_mm = 80
+obstacle_stop_samples = 3
 obstacle_resume_mm = 100
-obstacle_trigger_samples = 3
 obstacle_clear_samples = 3
 loop_tick_ms = 20                    # Main hub control loop sleep interval (50 Hz at 20 ms)
 

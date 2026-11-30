@@ -119,8 +119,8 @@ def _validate_navigation(raw_nav):
         edge_turn_max_deg=max_deg,
         zone_debounce_samples=_require_int(raw_nav, "zone_debounce_samples", "navigation", min_val=1),
         obstacle_stop_mm=stop_mm,
+        obstacle_stop_samples=_require_int(raw_nav, "obstacle_stop_samples", "navigation", min_val=1),
         obstacle_resume_mm=resume_mm,
-        obstacle_trigger_samples=_require_int(raw_nav, "obstacle_trigger_samples", "navigation", min_val=1),
         obstacle_clear_samples=_require_int(raw_nav, "obstacle_clear_samples", "navigation", min_val=1),
         loop_tick_ms=_require_int(raw_nav, "loop_tick_ms", "navigation", min_val=1),
     )

@@ -45,7 +45,7 @@ from robot.navigation import (
     OBSTACLE_CLEAR_SAMPLES,
     OBSTACLE_RESUME_MM,
     OBSTACLE_STOP_MM,
-    OBSTACLE_TRIGGER_SAMPLES,
+    OBSTACLE_STOP_SAMPLES,
     VALID_ZONES,
     ZONE_DEBOUNCE_SAMPLES,
     ZoneNavigator,
@@ -345,31 +345,34 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_none.state, "DRIVE")
         self.assertEqual(len(db_none.turns), 0)
 
-        # 4. Distance sensor obstacle stop, debounce, backup, timeout, and turn away
+        # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (80 mm / 100 mm thresholds)
         self.assertEqual(OBSTACLE_STOP_MM, 80)
+        self.assertEqual(OBSTACLE_STOP_SAMPLES, 3)
         self.assertEqual(OBSTACLE_RESUME_MM, 100)
-        self.assertGreaterEqual(OBSTACLE_TRIGGER_SAMPLES, 2)
         db_obs = FakeDriveBase()
         nav_obs = ZoneNavigator("A", drive_base_obj=db_obs, has_color_sensor=True)
         nav_obs.start(now_ms=0)
 
-        # Single-tick ultrasonic cross-talk glitch must NOT trigger backup
-        nav_obs.step(20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
-        self.assertEqual(nav_obs.state, "DRIVE")
-        nav_obs.step(40, "Red", "Red", distance_mm=500)
-        self.assertEqual(nav_obs.state, "DRIVE")
-
-        # Sustained obstacle (< 80 mm for OBSTACLE_TRIGGER_SAMPLES) stops and backs up
+        # Transient single/short glitch (< OBSTACLE_STOP_SAMPLES) must NOT trigger backup
         stops_before = db_obs.stops
-        for i in range(OBSTACLE_TRIGGER_SAMPLES):
-            nav_obs.step(60 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+        for i in range(OBSTACLE_STOP_SAMPLES - 1):
+            nav_obs.step(20 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
+            self.assertEqual(nav_obs.state, "DRIVE")
+        # Clear reading resets the debounce counter
+        nav_obs.step(80, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
+        self.assertEqual(nav_obs.state, "DRIVE")
+        self.assertEqual(db_obs.stops, stops_before)
+
+        # Sustained obstacle (< 80 mm for OBSTACLE_STOP_SAMPLES ticks) -> stops and backs up
+        for i in range(OBSTACLE_STOP_SAMPLES):
+            nav_obs.step(100 + i * 20, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.stops, stops_before + 1)
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
         self.assertEqual(len(db_obs.turns), 0)
 
         # Still inside hysteresis band (< 100 mm) -> keeps backing up
-        t_obs = 60 + OBSTACLE_TRIGGER_SAMPLES * 20
+        t_obs = 100 + OBSTACLE_STOP_SAMPLES * 20
         nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
@@ -390,7 +393,7 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(db_obs.drives[-1], (DRIVE_SPEED_MM_S, 0))
 
         # Persistent obstacle during OBSTACLE_BACKUP still times out after BACKUP_DURATION_MS
-        for i in range(OBSTACLE_TRIGGER_SAMPLES):
+        for i in range(OBSTACLE_STOP_SAMPLES):
             t_obs += 20
             nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_STOP_MM - 10)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
@@ -561,6 +564,7 @@ class TestPybricksAgent(unittest.TestCase):
         cfg = load_toml_config()
         self.assertTrue(is_dataclass(cfg))
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
+        self.assertEqual(cfg.navigation.obstacle_stop_samples, 3)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
 
@@ -572,6 +576,11 @@ class TestPybricksAgent(unittest.TestCase):
         bad_prob["simulation"]["infection_prob_per_sec"] = 1.5
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_prob)
+
+        bad_stop_samples = deepcopy(raw_toml)
+        bad_stop_samples["navigation"]["obstacle_stop_samples"] = 0
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_stop_samples)
 
         bad_port = deepcopy(raw_toml)
         bad_port["hardware"]["left_motor_port"] = "Z"

@@ -120,19 +120,57 @@ fi
 TOTAL_ROBOTS=${#ROBOT_IDS[@]}
 
 echo -e "\n${CYAN}=====================================================${RESET}"
-echo -e "${CYAN} Deploying '${SCRIPT_PATH}' to ${TOTAL_ROBOTS} Pybricks Hubs${RESET}"
+echo -e "${CYAN} Deploying '${SCRIPT_PATH}' to ${TOTAL_ROBOTS} Pybricks Hubs (Parallel)${RESET}"
 echo -e "${CYAN}=====================================================${RESET}"
 
 SUCCESS=()
 FAILED=()
 
-for id in "${ROBOT_IDS[@]}"; do
+TMP_DIR="$(mktemp -d)"
+PIDS=()
+LOG_FILES=()
+
+cleanup() {
+    for pid in "${PIDS[@]:-}"; do
+        if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+            kill "$pid" 2>/dev/null || true
+        fi
+    done
+    if [[ -n "${TMP_DIR:-}" && -d "$TMP_DIR" ]]; then
+        rm -rf "$TMP_DIR"
+    fi
+}
+trap cleanup EXIT
+
+echo -e "\n${CYAN}Starting parallel BLE deployments for ${TOTAL_ROBOTS} hubs...${RESET}"
+
+for i in "${!ROBOT_IDS[@]}"; do
+    id="${ROBOT_IDS[$i]}"
     hub_name="${HUB_NAME_PREFIX}${id}"
-    echo -e "\n${CYAN}[${id}/${TOTAL_ROBOTS}] Connecting to '${hub_name}' over BLE...${RESET}"
+    log_file="${TMP_DIR}/robot_${i}_${id}.log"
+    LOG_FILES+=("$log_file")
 
     # --no-wait uploads the script to the hub, starts it (entering Standby mode),
-    # and immediately disconnects so we can move on to the next robot.
-    if "$PYBRICKSDEV_EXE" run ble --name "$hub_name" --no-wait "$SCRIPT_PATH"; then
+    # and immediately disconnects so all hubs can be deployed concurrently.
+    "$PYBRICKSDEV_EXE" run ble --name "$hub_name" --no-wait "$SCRIPT_PATH" >"$log_file" 2>&1 &
+    PIDS+=("$!")
+done
+
+for i in "${!ROBOT_IDS[@]}"; do
+    id="${ROBOT_IDS[$i]}"
+    hub_name="${HUB_NAME_PREFIX}${id}"
+    pid="${PIDS[$i]}"
+    log_file="${LOG_FILES[$i]}"
+
+    exit_code=0
+    wait "$pid" || exit_code=$?
+
+    echo -e "\n${CYAN}[${id}/${TOTAL_ROBOTS}] Connecting to '${hub_name}' over BLE...${RESET}"
+    if [[ -s "$log_file" ]]; then
+        cat "$log_file"
+    fi
+
+    if [[ $exit_code -eq 0 ]]; then
         echo -e "${GREEN}  [OK] '${hub_name}' updated and running in Standby!${RESET}"
         SUCCESS+=("$hub_name")
     else
@@ -140,6 +178,8 @@ for id in "${ROBOT_IDS[@]}"; do
         FAILED+=("$hub_name")
     fi
 done
+
+PIDS=()
 
 # Format join helper
 join_by() {
