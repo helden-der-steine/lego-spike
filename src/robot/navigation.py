@@ -26,6 +26,7 @@ OBSTACLE_STOP_SAMPLES = NAV_CONFIG.obstacle_stop_samples
 OBSTACLE_RESUME_MM = NAV_CONFIG.obstacle_resume_mm
 OBSTACLE_CLEAR_SAMPLES = NAV_CONFIG.obstacle_clear_samples
 
+MIN_OBSTACLE_BACKUP_MS = 500
 MIN_TURN_CHECK_MS = 100
 TURN_TIMEOUT_BUFFER_MS = 2000
 VALID_ZONES = (Zone.YELLOW, Zone.BLUE, Zone.GREEN, Zone.RED)
@@ -138,6 +139,10 @@ class ZoneNavigator:
         if now_ms - self.state_start_ms >= BACKUP_DURATION_MS:
             self.obstacle_clear_count = 0
             self._start_turn(now_ms)
+            return
+
+        if now_ms - self.state_start_ms < MIN_OBSTACLE_BACKUP_MS:
+            self.obstacle_clear_count = 0
             return
 
         if distance_mm is None or distance_mm >= OBSTACLE_RESUME_MM:

@@ -32,9 +32,9 @@ class NavigationConfig:
     edge_turn_min_deg: int = 45
     edge_turn_max_deg: int = 110
     zone_debounce_samples: int = 3
-    obstacle_stop_mm: int = 80
-    obstacle_stop_samples: int = 10
-    obstacle_resume_mm: int = 100
+    obstacle_stop_mm: int = 120
+    obstacle_stop_samples: int = 6
+    obstacle_resume_mm: int = 160
     obstacle_clear_samples: int = 5
     loop_tick_ms: int = 20
 

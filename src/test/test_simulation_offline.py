@@ -42,6 +42,7 @@ from robot.navigation import (
     BACKUP_DURATION_MS,
     DRIVE_SPEED_MM_S,
     EDGE_CONFIRM_MS,
+    MIN_OBSTACLE_BACKUP_MS,
     OBSTACLE_CLEAR_SAMPLES,
     OBSTACLE_RESUME_MM,
     OBSTACLE_STOP_MM,
@@ -345,10 +346,10 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_none.state, "DRIVE")
         self.assertEqual(len(db_none.turns), 0)
 
-        # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (80 mm / 100 mm thresholds)
-        self.assertEqual(OBSTACLE_STOP_MM, 80)
-        self.assertEqual(OBSTACLE_STOP_SAMPLES, 10)
-        self.assertEqual(OBSTACLE_RESUME_MM, 100)
+        # 4. Distance sensor obstacle stop (debounced), backup, timeout, and turn away (120 mm / 160 mm thresholds)
+        self.assertEqual(OBSTACLE_STOP_MM, 120)
+        self.assertEqual(OBSTACLE_STOP_SAMPLES, 6)
+        self.assertEqual(OBSTACLE_RESUME_MM, 160)
         self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 5)
         db_obs = FakeDriveBase()
         nav_obs = ZoneNavigator("A", drive_base_obj=db_obs, has_color_sensor=True)
@@ -382,10 +383,17 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
 
-        # Obstacle cleared (>= 100 mm) for OBSTACLE_CLEAR_SAMPLES -> transitions to TURN away
-        for i in range(OBSTACLE_CLEAR_SAMPLES):
+        # Clearing before MIN_OBSTACLE_BACKUP_MS keeps backing up so the robot has room to turn
+        for _ in range(OBSTACLE_CLEAR_SAMPLES):
             t_obs += 20
             nav_obs.step(t_obs, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
+        self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
+
+        # After MIN_OBSTACLE_BACKUP_MS, obstacle cleared (>= 160 mm) for OBSTACLE_CLEAR_SAMPLES -> TURN away
+        t_obs = nav_obs.state_start_ms + MIN_OBSTACLE_BACKUP_MS
+        for i in range(OBSTACLE_CLEAR_SAMPLES):
+            nav_obs.step(t_obs + i * 20, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
+        t_obs += (OBSTACLE_CLEAR_SAMPLES - 1) * 20
         self.assertEqual(nav_obs.state, "TURN")
         self.assertEqual(len(db_obs.turns), 1)
         self.assertTrue(45 <= db_obs.turns[-1][0] <= 110)
@@ -569,7 +577,7 @@ class TestPybricksAgent(unittest.TestCase):
         cfg = load_toml_config()
         self.assertTrue(is_dataclass(cfg))
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
-        self.assertEqual(cfg.navigation.obstacle_stop_samples, 10)
+        self.assertEqual(cfg.navigation.obstacle_stop_samples, 6)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
 
