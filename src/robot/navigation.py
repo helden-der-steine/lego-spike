@@ -22,6 +22,7 @@ EDGE_TURN_MAX_DEG = NAV_CONFIG.edge_turn_max_deg
 ZONE_DEBOUNCE_SAMPLES = NAV_CONFIG.zone_debounce_samples
 
 OBSTACLE_STOP_MM = NAV_CONFIG.obstacle_stop_mm
+OBSTACLE_STOP_SAMPLES = NAV_CONFIG.obstacle_stop_samples
 OBSTACLE_RESUME_MM = NAV_CONFIG.obstacle_resume_mm
 OBSTACLE_CLEAR_SAMPLES = NAV_CONFIG.obstacle_clear_samples
 
@@ -66,10 +67,12 @@ class ZoneNavigator:
         self.pending_count = 0
         self.edge_start_ms = None
         self.seen_cur_obstacle_backup = False
+        self.obstacle_stop_count = 0
         self.obstacle_clear_count = 0
 
     def start(self, now_ms=0):
         """Configures slow DriveBase settings and begins driving straight."""
+        self._reset_debounces()
         if self.drive_base:
             try:
                 self.drive_base.settings(
@@ -85,6 +88,7 @@ class ZoneNavigator:
         self.pending_zone = None
         self.pending_count = 0
         self.edge_start_ms = None
+        self.obstacle_stop_count = 0
 
     def _drive_reverse(self):
         if self.drive_base:
@@ -199,9 +203,14 @@ class ZoneNavigator:
                 self._step_obstacle_backup(now_ms, current_zone_val, detected, distance_mm)
                 return None
 
-            if self.state == NavState.DRIVE and distance_mm is not None and distance_mm < OBSTACLE_STOP_MM:
-                self._start_obstacle_backup(now_ms, detected == current_zone_val)
-                return None
+            if self.state == NavState.DRIVE:
+                if distance_mm is not None and distance_mm < OBSTACLE_STOP_MM:
+                    self.obstacle_stop_count += 1
+                    if self.obstacle_stop_count >= OBSTACLE_STOP_SAMPLES:
+                        self._start_obstacle_backup(now_ms, detected == current_zone_val)
+                        return None
+                else:
+                    self.obstacle_stop_count = 0
 
             if self.state == NavState.BACKUP:
                 self._step_backup(now_ms, current_zone_val, detected)

@@ -55,9 +55,11 @@ edge_turn_max_deg = 110
 zone_debounce_samples = 3
 
 # Ultrasonic obstacle avoidance uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`):
-# triggers reverse below `obstacle_stop_mm`, then keeps backing up until `obstacle_clear_samples`
-# consecutive readings are >= `obstacle_resume_mm` (or None) before turning away.
+# triggers reverse after `obstacle_stop_samples` consecutive readings below `obstacle_stop_mm`,
+# then keeps backing up until `obstacle_clear_samples` consecutive readings are >= `obstacle_resume_mm`
+# (or None) before turning away.
 obstacle_stop_mm = 80
+obstacle_stop_samples = 3
 obstacle_resume_mm = 100
 obstacle_clear_samples = 3
 loop_tick_ms = 20                    # Main hub control loop sleep interval (50 Hz at 20 ms)
