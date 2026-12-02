@@ -40,6 +40,7 @@ from shared.sim_config import HOST_CONFIG, MAX_ROBOTS, get_robot_stats
 
 INACTIVITY_TIMEOUT_SECONDS = HOST_CONFIG.inactivity_timeout_ms / 1000.0
 NO_INFECTED_END_SECONDS = HOST_CONFIG.no_infected_end_ms / 1000.0
+MAX_RUN_DURATION_SECONDS = HOST_CONFIG.max_run_duration_ms / 1000.0
 POLL_INTERVAL_SECONDS = HOST_CONFIG.poll_interval_ms / 1000.0
 POST_STOP_FLUSH_SECONDS = HOST_CONFIG.post_stop_flush_ms / 1000.0
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -74,10 +75,12 @@ class CentralHub:
     def __init__(
         self,
         timeout_s: float = INACTIVITY_TIMEOUT_SECONDS,
+        max_duration_s: float = MAX_RUN_DURATION_SECONDS,
         output_dir: str | Path = OUTPUT_DIR,
         observe_channels=ROBOT_CHANNELS,
     ):
         self.timeout_s = timeout_s
+        self.max_duration_s = max_duration_s
         self.output_dir = Path(output_dir)
         self.observe_channels = set(observe_channels)
         self.broadcaster = ChannelZeroBroadcaster(CONTROL_CHANNEL)
@@ -90,6 +93,8 @@ class CentralHub:
         self.ever_saw_infected = False
         self.no_infected_since: float | None = None
         self.last_packet_time: float | None = None
+        self.run_started_at: float | None = None
+        self.max_robot_timestamp_s: float = 0.0
         self.run_started = False
         self.run_number = 1
         self._running = True
@@ -105,7 +110,27 @@ class CentralHub:
         self.ever_saw_infected = False
         self.no_infected_since = None
         self.last_packet_time = None
+        self.run_started_at = None
+        self.max_robot_timestamp_s = 0.0
         self.run_started = False
+
+    def is_max_duration_reached(
+        self, now: float | None = None, max_duration_s: float | None = None
+    ) -> bool:
+        """
+        Returns True once the active run has reached `max_duration_s` seconds
+        (by host wall-clock elapsed time or observed robot timestamp).
+        Disabled when `max_duration_s <= 0`.
+        """
+        limit_s = self.max_duration_s if max_duration_s is None else max_duration_s
+        if not self.run_started or limit_s <= 0:
+            return False
+        if self.max_robot_timestamp_s >= limit_s:
+            return True
+        if self.run_started_at is None:
+            return False
+        current_time = time.time() if now is None else now
+        return (current_time - self.run_started_at) >= limit_s
 
     def is_simulation_finished(
         self, now: float | None = None, confirm_s: float = NO_INFECTED_END_SECONDS
@@ -144,6 +169,10 @@ class CentralHub:
             self.ever_saw_infected = True
             self.no_infected_since = None
         self.last_packet_time = time.time()
+        if self.run_started_at is None:
+            self.run_started_at = self.last_packet_time
+        if entry.time_stamp > self.max_robot_timestamp_s:
+            self.max_robot_timestamp_s = entry.time_stamp
         self.run_started = True
 
         time_str = datetime.now().strftime(TIMESTAMP_LOG_FMT)
@@ -227,7 +256,10 @@ class CentralHub:
             self.ever_saw_infected = False
             self.no_infected_since = None
             self.run_started = True
-            self.last_packet_time = time.time()
+            now_s = time.time()
+            self.run_started_at = now_s
+            self.max_robot_timestamp_s = 0.0
+            self.last_packet_time = now_s
 
             ok = await self.broadcaster.broadcast_command(
                 ControlCommand.START, duration_s=DEFAULT_BROADCAST_DURATION_S
@@ -335,6 +367,7 @@ def print_help() -> None:
   [help]       : Show this menu
   [exit]       : Quit program
   Auto-Save    : Automatically saves run after {int(INACTIVITY_TIMEOUT_SECONDS)}s without logs (or when 0 infected)
+  Max Duration : {f'{int(MAX_RUN_DURATION_SECONDS)}s' if MAX_RUN_DURATION_SECONDS > 0 else 'Disabled'} (auto-stops & saves)
 ================================================================
 """
     )
@@ -408,6 +441,14 @@ async def run_central_hub() -> None:
     try:
         while hub._running:
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
+
+            if not hub._stopping and hub.is_max_duration_reached():
+                print(
+                    f"\n[END] Max run duration ({hub.max_duration_s:.0f}s) reached. "
+                    "Stopping all robots and saving run..."
+                )
+                await hub.stop_all()
+                continue
 
             if not hub._stopping and hub.is_simulation_finished():
                 print("\n[END] No infected robots remaining. Stopping all robots and saving run...")

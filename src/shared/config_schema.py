@@ -96,6 +96,7 @@ def _validate_simulation(raw_sim):
             raw_sim, "infection_prob_per_sec", "simulation", min_val=0.0, max_val=1.0
         ),
         recovery_duration_ms=_require_int(raw_sim, "recovery_duration_ms", "simulation", min_val=1),
+        immunity_duration_ms=_require_int(raw_sim, "immunity_duration_ms", "simulation", min_val=1),
         log_interval_ms=_require_int(raw_sim, "log_interval_ms", "simulation", min_val=1),
         peer_contact_timeout_ms=_require_int(raw_sim, "peer_contact_timeout_ms", "simulation", min_val=1),
         peer_state_timeout_ms=_require_int(raw_sim, "peer_state_timeout_ms", "simulation", min_val=1),
@@ -188,6 +189,7 @@ def _validate_host(raw_host):
     return HostConfig(
         inactivity_timeout_ms=_require_int(raw_host, "inactivity_timeout_ms", "host", min_val=1),
         no_infected_end_ms=_require_int(raw_host, "no_infected_end_ms", "host", min_val=0),
+        max_run_duration_ms=_require_int(raw_host, "max_run_duration_ms", "host", min_val=0),
         broadcast_duration_ms=_require_int(raw_host, "broadcast_duration_ms", "host", min_val=1),
         poll_interval_ms=_require_int(raw_host, "poll_interval_ms", "host", min_val=1),
         post_stop_flush_ms=_require_int(raw_host, "post_stop_flush_ms", "host", min_val=0),

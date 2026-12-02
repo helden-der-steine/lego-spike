@@ -556,6 +556,16 @@ class TestPybricksAgent(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_port)
 
+        bad_immunity = deepcopy(raw_toml)
+        bad_immunity["simulation"]["immunity_duration_ms"] = 0
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_immunity)
+
+        bad_max_dur = deepcopy(raw_toml)
+        bad_max_dur["host"]["max_run_duration_ms"] = -5
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_max_dur)
+
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = Path(tmpdir) / "generated_config.py"
             sync_hub_config(output_path=out_file)
@@ -774,6 +784,69 @@ class TestPybricksAgent(unittest.TestCase):
             # Attempt 1 saw Robot 7 still broadcasting -> retried on Attempt 2 -> all silent
             self.assertEqual(calls, [ControlCommand.STOP, ControlCommand.STOP])
             self.assertFalse(chub.run_started)
+
+    def test_sirs_immunity_waning_and_reinfection(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import IMMUNITY_DURATION_MS
+
+        self.assertEqual(IMMUNITY_DURATION_MS, 60000)
+
+        sim = SIRSimulation(initial_infected=True)
+        sim.current_zone = Zone.RED
+
+        # Recover at 120s -> enters R with recovered_since_ms = 120000
+        self.assertTrue(sim.check_recovery(RECOVERY_DURATION_MS))
+        self.assertEqual(sim.sir_state, SIRState.RECOVERED)
+        self.assertEqual(sim.recovered_since_ms, RECOVERY_DURATION_MS)
+
+        # Remains immune until IMMUNITY_DURATION_MS has elapsed
+        self.assertFalse(sim.check_immunity_loss(RECOVERY_DURATION_MS + IMMUNITY_DURATION_MS - 1))
+        self.assertEqual(sim.sir_state, SIRState.RECOVERED)
+
+        # Immunity wanes back to S at recovered_since_ms + IMMUNITY_DURATION_MS
+        t_wane = RECOVERY_DURATION_MS + IMMUNITY_DURATION_MS
+        self.assertTrue(sim.check_immunity_loss(t_wane))
+        self.assertEqual(sim.sir_state, SIRState.SUSCEPTIBLE)
+        self.assertIsNone(sim.recovered_since_ms)
+        self.assertFalse(sim.check_immunity_loss(t_wane + 5000))
+
+        # Now susceptible again: can be re-infected by an I peer and recover a second time
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+            sim.observe_peer_packet(3, SIRState.INFECTED, Zone.RED, t_wane)
+            self.assertIsNone(sim.check_zone_infection(t_wane))
+
+            t_reinf = t_wane + INFECTION_CONTACT_MS
+            sim.observe_peer_packet(3, SIRState.INFECTED, Zone.RED, t_reinf)
+            self.assertEqual(sim.check_zone_infection(t_reinf), 3)
+            self.assertEqual(sim.sir_state, SIRState.INFECTED)
+            self.assertEqual(sim.infected_since_ms, t_reinf)
+
+            self.assertFalse(sim.check_recovery(t_reinf + RECOVERY_DURATION_MS - 1))
+            self.assertTrue(sim.check_recovery(t_reinf + RECOVERY_DURATION_MS))
+            self.assertEqual(sim.sir_state, SIRState.RECOVERED)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_central_hub_max_run_duration(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(max_duration_s=300.0, output_dir=tmpdir)
+            # Inactive run never triggers max duration
+            self.assertFalse(chub.is_max_duration_reached(now=1000.0))
+
+            chub.handle_broadcast_packet(2, [2, 10.0, "I", "Red", 1, "A"])
+            chub.run_started_at = 1000.0
+            self.assertFalse(chub.is_max_duration_reached(now=1299.9))
+            self.assertTrue(chub.is_max_duration_reached(now=1300.0))
+
+            # Also triggers via observed robot timestamp >= max_duration_s
+            chub.run_started_at = 2000.0
+            chub.handle_broadcast_packet(2, [2, 300.0, "I", "Red", 2, "S"])
+            self.assertTrue(chub.is_max_duration_reached(now=2001.0))
+
+            # Disabled when max_duration_s == 0
+            self.assertFalse(chub.is_max_duration_reached(now=9999.0, max_duration_s=0.0))
 
 
 if __name__ == "__main__":

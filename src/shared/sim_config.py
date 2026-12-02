@@ -29,11 +29,12 @@ MAX_ROBOTS = SIM_CONFIG.max_robots
 DEFAULT_ROBOT_STATS = CONFIG.default_robot
 ROBOT_STATS = [None] + [CONFIG.robot_for(rid) for rid in range(1, MAX_ROBOTS + 1)]
 
-# SIR simulation timing & probability parameters
+# SIRS simulation timing & probability parameters
 INFECTION_CONTACT_MS = SIM_CONFIG.infection_contact_ms
 INFECTION_CHECK_INTERVAL_MS = SIM_CONFIG.infection_check_interval_ms
 INFECTION_PROB_PER_SEC = SIM_CONFIG.infection_prob_per_sec
 RECOVERY_DURATION_MS = SIM_CONFIG.recovery_duration_ms
+IMMUNITY_DURATION_MS = SIM_CONFIG.immunity_duration_ms
 
 # Telemetry & peer-tracking timeouts
 LOG_INTERVAL_MS = SIM_CONFIG.log_interval_ms

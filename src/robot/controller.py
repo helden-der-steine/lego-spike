@@ -278,12 +278,14 @@ def main():
             log_sample(EventName.INFECTION, contact_id=contact_id)
             last_event_ms = now_ms
 
-        # 2. Recovery check
+        # 2. Recovery & SIRS immunity-waning checks
         if sim.check_recovery(now_ms):
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_RECOVERY_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.RECOVERY)
             last_event_ms = now_ms
+        elif sim.check_immunity_loss(now_ms):
+            show_state(hub, sim.sir_state)
 
         # 3. Periodic telemetry snapshot (defer briefly after an event so host BLE catches it)
         if now_ms - last_log_ms >= LOG_INTERVAL_MS and now_ms - last_event_ms >= EVENT_BROADCAST_HOLD_MS:

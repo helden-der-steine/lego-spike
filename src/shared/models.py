@@ -16,6 +16,7 @@ class SimulationConfig:
     infection_check_interval_ms: int = 1000
     infection_prob_per_sec: float = 0.05
     recovery_duration_ms: int = 120000
+    immunity_duration_ms: int = 60000
     log_interval_ms: int = 5000
     peer_contact_timeout_ms: int = 2500
     peer_state_timeout_ms: int = 15000
@@ -104,6 +105,7 @@ class HardwareConfig:
 class HostConfig:
     inactivity_timeout_ms: int = 15000
     no_infected_end_ms: int = 5000
+    max_run_duration_ms: int = 300000
     broadcast_duration_ms: int = 3000
     poll_interval_ms: int = 500
     post_stop_flush_ms: int = 500

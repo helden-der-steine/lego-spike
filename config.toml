@@ -25,7 +25,8 @@ max_robots = 10
 infection_contact_ms = 30000
 infection_check_interval_ms = 1000
 infection_prob_per_sec = 0.05       # Probability per roll (0.0 .. 1.0)
-recovery_duration_ms = 120000       # Duration in 'I' before recovering to 'R' (immune)
+recovery_duration_ms = 120000       # Duration in 'I' before recovering to 'R'
+immunity_duration_ms = 60000        # Duration in 'R' before immunity wanes back to 'S' (SIRS)
 
 # Telemetry & peer-tracking timeouts:
 # Periodic telemetry snapshot & BLE broadcast interval
@@ -116,6 +117,8 @@ inactivity_timeout_ms = 15000        # Auto-save run if no telemetry arrives for
 # Host-side confirmation window with 0 infected robots before broadcasting STOP on Ch 0
 # (only triggers after at least one 'I' robot has been seen in the current run).
 no_infected_end_ms = 5000
+# Maximum total run duration before the host broadcasts STOP and saves (0 = disabled).
+max_run_duration_ms = 300000
 # How long BLE advertises START/STOP on Channel 0 (long enough for all hubs to hear it under congestion).
 broadcast_duration_ms = 3000
 poll_interval_ms = 500               # Host monitor loop interval for inactivity/end checks

@@ -60,6 +60,8 @@ class RobotSummary:
     recovery_t: float | None = None
     recovery_zone: str | None = None
     inferred_recovery_t: float | None = None
+    infection_times: list[float] = field(default_factory=list)
+    recovery_times: list[float] = field(default_factory=list)
     exposure_s: float = 0.0
     zone_dwell_s: dict[str, float] = field(default_factory=dict)
     state_segments: list[tuple[float, float, str]] = field(default_factory=list)
@@ -162,9 +164,11 @@ def analyze_run(path: Path) -> RunAnalysis:
             elif ev_name == "Infection":
                 rs.infection_t = t
                 rs.infection_zone = zn
+                rs.infection_times.append(t)
             elif ev_name == "Recovery":
                 rs.recovery_t = t
                 rs.recovery_zone = zn
+                rs.recovery_times.append(t)
 
             if st != curr_state:
                 rs.state_segments.append((seg_start_t, t, curr_state))
@@ -333,12 +337,13 @@ def _plot_robot_timeline(ax: plt.Axes, run: RunAnalysis) -> None:
                 zorder=4,
             )
 
-        if rs.infection_t is not None:
-            ax.scatter(rs.infection_t, idx, marker="*", s=110, color="#FEF08A", edgecolor="#991B1B", linewidth=0.9, zorder=5)
-        rec_t = rs.recovery_t if rs.recovery_t is not None else rs.inferred_recovery_t
-        if rec_t is not None:
-            marker = "D" if rs.recovery_t is not None else "d"
-            ax.scatter(rec_t, idx, marker=marker, s=42, color="white", edgecolor="#14532D", linewidth=1.1, zorder=5)
+        for inf_t in rs.infection_times:
+            ax.scatter(inf_t, idx, marker="*", s=110, color="#FEF08A", edgecolor="#991B1B", linewidth=0.9, zorder=5)
+        if rs.recovery_times:
+            for rec_t in rs.recovery_times:
+                ax.scatter(rec_t, idx, marker="D", s=42, color="white", edgecolor="#14532D", linewidth=1.1, zorder=5)
+        elif rs.inferred_recovery_t is not None:
+            ax.scatter(rs.inferred_recovery_t, idx, marker="d", s=42, color="white", edgecolor="#14532D", linewidth=1.1, zorder=5)
 
     ax.set_yticks(y_positions)
     ax.set_yticklabels(y_labels, fontsize=8.5)

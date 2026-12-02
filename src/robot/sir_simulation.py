@@ -9,6 +9,7 @@ import random
 from shared.enums import SIRState, Zone
 from shared.models import PeerStatus
 from shared.sim_config import (
+    IMMUNITY_DURATION_MS,
     INFECTION_CHECK_INTERVAL_MS,
     INFECTION_CONTACT_MS,
     INFECTION_PROB_PER_SEC,
@@ -19,19 +20,21 @@ from shared.sim_config import (
 
 
 class SIRSimulation:
-    """Tracks this robot's SIR state, zone co-location timers, and peer states."""
+    """Tracks this robot's SIRS state, zone co-location timers, and peer states."""
 
     def __init__(self, initial_infected=False):
         self.initial_infected = initial_infected
         self.sir_state = SIRState.INFECTED if initial_infected else SIRState.SUSCEPTIBLE
         self.infected_since_ms = 0 if initial_infected else None
+        self.recovered_since_ms = None
         self.current_zone = Zone.UNKNOWN
         self.peers = {}  # robot_id -> PeerStatus
 
     def reset_run(self):
-        """Resets run-scoped peer tracking and infection timer."""
+        """Resets run-scoped peer tracking and infection/immunity timers."""
         self.peers.clear()
         self.infected_since_ms = 0 if self.sir_state == SIRState.INFECTED else None
+        self.recovered_since_ms = None
 
     def clear_peer_contact(self, other_id=None):
         """Clears co-location contact timers for one peer, or all peers if `other_id` is None."""
@@ -125,5 +128,23 @@ class SIRSimulation:
         if now_ms - self.infected_since_ms >= RECOVERY_DURATION_MS:
             self.sir_state = SIRState.RECOVERED
             self.infected_since_ms = None
+            self.recovered_since_ms = now_ms
+            return True
+        return False
+
+    def check_immunity_loss(self, now_ms):
+        """
+        Transitions a recovered robot back to susceptible (SIRS) once it has been
+        recovered for at least IMMUNITY_DURATION_MS. Returns True if immunity waned.
+        """
+        if self.sir_state != SIRState.RECOVERED:
+            return False
+        if self.recovered_since_ms is None:
+            self.recovered_since_ms = now_ms
+            return False
+        if now_ms - self.recovered_since_ms >= IMMUNITY_DURATION_MS:
+            self.sir_state = SIRState.SUSCEPTIBLE
+            self.recovered_since_ms = None
+            self.clear_peer_contact()
             return True
         return False
