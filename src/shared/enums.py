@@ -43,7 +43,7 @@ class SIRState(StrEnum):
     SUSCEPTIBLE = "S"
     INFECTED = "I"
     RECOVERED = "R"
-    VACCINATED = "V"  # Defined for state support; no vaccination behavior yet
+    VACCINATED = "V"
     UNKNOWN = "?"
 
 
@@ -69,6 +69,7 @@ class EventName(StrEnum):
     CHANGE_ZONE = "change_zone"
     INFECTION = "Infection"
     RECOVERY = "Recovery"
+    VACCINATION = "Vaccination"
 
 
 class EventCode(StrEnum):
@@ -79,6 +80,7 @@ class EventCode(StrEnum):
     CHANGE_ZONE = "Z"
     INFECTION = "I"
     RECOVERY = "R"
+    VACCINATION = "V"
 
 
 class NavState(StrEnum):

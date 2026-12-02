@@ -35,6 +35,14 @@ INFECTION_CHECK_INTERVAL_MS = SIM_CONFIG.infection_check_interval_ms
 INFECTION_PROB_PER_SEC = SIM_CONFIG.infection_prob_per_sec
 RECOVERY_DURATION_MS = SIM_CONFIG.recovery_duration_ms
 
+# Vaccination campaign timing & probability parameters
+VACCINATION_START_MS = SIM_CONFIG.vaccination_start_ms
+VACCINATION_ZONE = SIM_CONFIG.vaccination_zone
+VACCINATION_DWELL_MS = SIM_CONFIG.vaccination_dwell_ms
+VACCINATION_CHECK_INTERVAL_MS = SIM_CONFIG.vaccination_check_interval_ms
+VACCINATION_PROB_PER_SEC = SIM_CONFIG.vaccination_prob_per_sec
+ALLOW_INFECTED_VACCINATION = SIM_CONFIG.allow_infected_vaccination
+
 # Telemetry & peer-tracking timeouts
 LOG_INTERVAL_MS = SIM_CONFIG.log_interval_ms
 PEER_CONTACT_TIMEOUT_MS = SIM_CONFIG.peer_contact_timeout_ms

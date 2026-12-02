@@ -116,7 +116,7 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(vals, [3, 4.0, "S", "0", 5])
 
     def test_protocol_event_mapping_roundtrip(self):
-        for event_name in ("Sample", "Start", "change_zone", "Infection", "Recovery"):
+        for event_name in ("Sample", "Start", "change_zone", "Infection", "Recovery", "Vaccination"):
             code = event_code_from_name(event_name)
             self.assertEqual(event_name_from_code(code), event_name)
 
@@ -556,6 +556,16 @@ class TestPybricksAgent(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_port)
 
+        bad_vax_zone = deepcopy(raw_toml)
+        bad_vax_zone["simulation"]["vaccination_zone"] = "0"
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_vax_zone)
+
+        bad_vax_prob = deepcopy(raw_toml)
+        bad_vax_prob["simulation"]["vaccination_prob_per_sec"] = 1.2
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_vax_prob)
+
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = Path(tmpdir) / "generated_config.py"
             sync_hub_config(output_path=out_file)
@@ -774,6 +784,136 @@ class TestPybricksAgent(unittest.TestCase):
             # Attempt 1 saw Robot 7 still broadcasting -> retried on Attempt 2 -> all silent
             self.assertEqual(calls, [ControlCommand.STOP, ControlCommand.STOP])
             self.assertFalse(chub.run_started)
+
+    def test_vaccination_zone_availability_immunity_and_toggle(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import (
+            VACCINATION_CHECK_INTERVAL_MS,
+            VACCINATION_DWELL_MS,
+            VACCINATION_PROB_PER_SEC,
+            VACCINATION_START_MS,
+            VACCINATION_ZONE,
+        )
+
+        self.assertEqual(VACCINATION_START_MS, 60000)
+        self.assertEqual(VACCINATION_ZONE, Zone.GREEN)
+        self.assertEqual(VACCINATION_DWELL_MS, 30000)
+        self.assertEqual(VACCINATION_CHECK_INTERVAL_MS, 1000)
+        self.assertEqual(VACCINATION_PROB_PER_SEC, 0.05)
+
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+
+            # 1. Before VACCINATION_START_MS, even staying in vaccination_zone does not vaccinate
+            sim = SIRSimulation(initial_infected=False)
+            sim.current_zone = VACCINATION_ZONE
+            self.assertFalse(sim.check_vaccination(0))
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS - 1))
+            self.assertIsNone(sim.vaccination_zone_enter_ms)
+
+            # 2. Once available, dwell timer starts and requires VACCINATION_DWELL_MS
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS))
+            self.assertEqual(sim.vaccination_zone_enter_ms, VACCINATION_START_MS)
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS - 1))
+
+            # Failed roll at dwell boundary -> waits VACCINATION_CHECK_INTERVAL_MS before rolling again
+            sir_simulation.random.random = lambda: 0.99
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            sir_simulation.random.random = lambda: 0.0
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS + 500))
+            self.assertTrue(
+                sim.check_vaccination(
+                    VACCINATION_START_MS + VACCINATION_DWELL_MS + VACCINATION_CHECK_INTERVAL_MS
+                )
+            )
+            self.assertEqual(sim.sir_state, SIRState.VACCINATED)
+
+            # 3. Vaccinated robot is completely immune and cannot be infected
+            sim.observe_peer_packet(2, SIRState.INFECTED, VACCINATION_ZONE, 100000)
+            self.assertIsNone(sim.check_zone_infection(100000))
+            sim.observe_peer_packet(2, SIRState.INFECTED, VACCINATION_ZONE, 150000)
+            self.assertIsNone(sim.check_zone_infection(150000))
+            self.assertEqual(sim.sir_state, SIRState.VACCINATED)
+
+            # 4. Vaccinated peer does not transmit disease to a Susceptible robot
+            s_robot = SIRSimulation(initial_infected=False)
+            s_robot.current_zone = VACCINATION_ZONE
+            s_robot.observe_peer_packet(1, SIRState.VACCINATED, VACCINATION_ZONE, 100000)
+            self.assertIsNone(s_robot.check_zone_infection(100000))
+            s_robot.observe_peer_packet(1, SIRState.VACCINATED, VACCINATION_ZONE, 140000)
+            self.assertIsNone(s_robot.check_zone_infection(140000))
+            self.assertEqual(s_robot.sir_state, SIRState.SUSCEPTIBLE)
+
+            # 5. Leaving vaccination zone resets dwell timer
+            s_robot.check_vaccination(VACCINATION_START_MS)
+            self.assertIsNotNone(s_robot.vaccination_zone_enter_ms)
+            s_robot.current_zone = Zone.RED
+            self.assertFalse(s_robot.check_vaccination(VACCINATION_START_MS + 10000))
+            self.assertIsNone(s_robot.vaccination_zone_enter_ms)
+
+            # 6. Recovered (R) robot stays R and is not re-classified to V
+            r_robot = SIRSimulation(initial_infected=True)
+            r_robot.current_zone = VACCINATION_ZONE
+            self.assertTrue(r_robot.check_recovery(RECOVERY_DURATION_MS))
+            self.assertEqual(r_robot.sir_state, SIRState.RECOVERED)
+            self.assertFalse(r_robot.check_vaccination(RECOVERY_DURATION_MS))
+            self.assertFalse(r_robot.check_vaccination(RECOVERY_DURATION_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(r_robot.sir_state, SIRState.RECOVERED)
+
+            # 7. Infected robot cannot be vaccinated by default, but toggle makes it simple to allow
+            i_blocked = SIRSimulation(initial_infected=True, allow_infected_vaccination=False)
+            i_blocked.current_zone = VACCINATION_ZONE
+            self.assertFalse(i_blocked.check_vaccination(VACCINATION_START_MS))
+            self.assertFalse(i_blocked.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(i_blocked.sir_state, SIRState.INFECTED)
+
+            i_allowed = SIRSimulation(initial_infected=True, allow_infected_vaccination=True)
+            i_allowed.current_zone = VACCINATION_ZONE
+            self.assertFalse(i_allowed.check_vaccination(VACCINATION_START_MS))
+            self.assertTrue(i_allowed.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(i_allowed.sir_state, SIRState.VACCINATED)
+            self.assertIsNone(i_allowed.infected_since_ms)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_central_hub_and_plot_analysis_for_vaccination(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(output_dir=tmpdir)
+            chub.handle_broadcast_packet(1, [1, 0.0, "S", "Green", 1, "A"])
+            chub.handle_broadcast_packet(2, [2, 0.0, "I", "Red", 1, "A"])
+            chub.handle_broadcast_packet(1, [1, 92.0, "V", "Green", 2, "V"])
+            chub.handle_broadcast_packet(2, [2, 120.0, "R", "Red", 2, "R"])
+
+            vax_entry = chub.current_run_entries[2]
+            self.assertEqual(vax_entry.event, EventName.VACCINATION)
+            self.assertEqual(vax_entry.sir_state, SIRState.VACCINATED)
+            self.assertEqual(vax_entry.vaccinated, VaccinatedStatus.YES)
+
+            saved = chub.save_run()
+            self.assertIsNotNone(saved)
+            assert saved is not None
+
+            # Verify plot_runs.analyze_run handles Vaccination cleanly even when matplotlib is mocked
+            orig_mpl = {k: sys.modules.get(k) for k in ("matplotlib", "matplotlib.patches", "matplotlib.pyplot")}
+            try:
+                for k in orig_mpl:
+                    if orig_mpl[k] is None:
+                        sys.modules[k] = MagicMock()
+                from host.plot_runs import analyze_run
+
+                analysis = analyze_run(saved)
+                self.assertEqual(len(analysis.vaccination_events), 1)
+                self.assertEqual(analysis.vaccinations_by_zone["Green"], 1)
+                self.assertEqual(analysis.robots[1].vaccination_t, 92.0)
+                self.assertEqual(analysis.robots[1].end_state, "V")
+                self.assertEqual(analysis.robots[1].vaccinated, "Yes")
+                self.assertEqual(analysis.inferred_transitions, [])
+                self.assertEqual(analysis.sir_timeline[-1][4], 1)
+            finally:
+                for k, v in orig_mpl.items():
+                    if v is None:
+                        sys.modules.pop(k, None)
 
 
 if __name__ == "__main__":

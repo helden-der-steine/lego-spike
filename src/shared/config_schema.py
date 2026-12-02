@@ -5,7 +5,7 @@ Validates types, allowed values, and ranges on the host PC so invalid settings
 fail fast before running experiments or deploying to SPIKE Prime hubs.
 """
 
-from shared.enums import AgentType, PortLetter
+from shared.enums import AgentType, PortLetter, Zone
 from shared.models import (
     AppConfig,
     BlueHSVConfig,
@@ -85,6 +85,11 @@ def _validate_robot_entry(entry, path):
 
 
 def _validate_simulation(raw_sim):
+    vax_zone = _require_enum(raw_sim, "vaccination_zone", "simulation", Zone)
+    if vax_zone == Zone.UNKNOWN:
+        raise ValueError(
+            "Config 'simulation.vaccination_zone' must be a valid arena zone ('Red', 'Yellow', 'Green', 'Blue')"
+        )
     return SimulationConfig(
         enable_movement=_require_bool(raw_sim, "enable_movement", "simulation"),
         max_robots=_require_int(raw_sim, "max_robots", "simulation", min_val=1, max_val=20),
@@ -96,6 +101,18 @@ def _validate_simulation(raw_sim):
             raw_sim, "infection_prob_per_sec", "simulation", min_val=0.0, max_val=1.0
         ),
         recovery_duration_ms=_require_int(raw_sim, "recovery_duration_ms", "simulation", min_val=1),
+        vaccination_start_ms=_require_int(raw_sim, "vaccination_start_ms", "simulation", min_val=0),
+        vaccination_zone=vax_zone,
+        vaccination_dwell_ms=_require_int(raw_sim, "vaccination_dwell_ms", "simulation", min_val=0),
+        vaccination_check_interval_ms=_require_int(
+            raw_sim, "vaccination_check_interval_ms", "simulation", min_val=1
+        ),
+        vaccination_prob_per_sec=_require_float(
+            raw_sim, "vaccination_prob_per_sec", "simulation", min_val=0.0, max_val=1.0
+        ),
+        allow_infected_vaccination=_require_bool(
+            raw_sim, "allow_infected_vaccination", "simulation"
+        ),
         log_interval_ms=_require_int(raw_sim, "log_interval_ms", "simulation", min_val=1),
         peer_contact_timeout_ms=_require_int(raw_sim, "peer_contact_timeout_ms", "simulation", min_val=1),
         peer_state_timeout_ms=_require_int(raw_sim, "peer_state_timeout_ms", "simulation", min_val=1),
@@ -139,6 +156,7 @@ def _validate_hardware(raw_hw):
         start_duration_ms=_require_int(raw_speaker, "start_duration_ms", "hardware.speaker", min_val=1),
         infection_freq_hz=_require_int(raw_speaker, "infection_freq_hz", "hardware.speaker", min_val=20),
         recovery_freq_hz=_require_int(raw_speaker, "recovery_freq_hz", "hardware.speaker", min_val=20),
+        vaccination_freq_hz=_require_int(raw_speaker, "vaccination_freq_hz", "hardware.speaker", min_val=20),
         event_duration_ms=_require_int(raw_speaker, "event_duration_ms", "hardware.speaker", min_val=1),
         stop_freq_hz=_require_int(raw_speaker, "stop_freq_hz", "hardware.speaker", min_val=20),
         stop_duration_ms=_require_int(raw_speaker, "stop_duration_ms", "hardware.speaker", min_val=1),

@@ -22,6 +22,15 @@ matplotlib.use("Agg")
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 
+try:
+    from shared.sim_config import VACCINATION_START_MS, VACCINATION_ZONE
+
+    DEFAULT_VAX_START_S: float | None = VACCINATION_START_MS / 1000.0
+    DEFAULT_VAX_ZONE: str = str(VACCINATION_ZONE)
+except Exception:
+    DEFAULT_VAX_START_S = None
+    DEFAULT_VAX_ZONE = ""
+
 VALID_SIR_STATES = ("S", "I", "R", "V")
 STANDARD_ZONES = ("Red", "Yellow", "Green", "Blue")
 
@@ -60,6 +69,9 @@ class RobotSummary:
     recovery_t: float | None = None
     recovery_zone: str | None = None
     inferred_recovery_t: float | None = None
+    vaccination_t: float | None = None
+    vaccination_zone: str | None = None
+    inferred_vaccination_t: float | None = None
     exposure_s: float = 0.0
     zone_dwell_s: dict[str, float] = field(default_factory=dict)
     state_segments: list[tuple[float, float, str]] = field(default_factory=list)
@@ -81,10 +93,12 @@ class RunAnalysis:
     peak_end_t: float
     outbreak_end_t: float | None
     infections_by_zone: Counter[str]
+    vaccinations_by_zone: Counter[str]
     zone_dwell_s: dict[str, float]
     robots: dict[int, RobotSummary]
     infection_events: list[dict[str, Any]]
     recovery_events: list[dict[str, Any]]
+    vaccination_events: list[dict[str, Any]]
     inferred_transitions: list[tuple[float, int, str, str, str]]
 
 
@@ -135,7 +149,9 @@ def analyze_run(path: Path) -> RunAnalysis:
         rs = RobotSummary(
             robot_id=rid,
             agent_type=str(first.get("Agent_Type", "?")),
-            vaccinated=str(first.get("Vaccinated", "No")),
+            vaccinated="Yes"
+            if any(str(e.get("Vaccinated", "No")) == "Yes" or str(e.get("SIR_State")) == "V" for e in evs)
+            else "No",
             start_state=str(first["SIR_State"]),
             end_state=str(last["SIR_State"]),
             start_zone=str(first.get("Zone", "?")),
@@ -165,13 +181,18 @@ def analyze_run(path: Path) -> RunAnalysis:
             elif ev_name == "Recovery":
                 rs.recovery_t = t
                 rs.recovery_zone = zn
+            elif ev_name == "Vaccination":
+                rs.vaccination_t = t
+                rs.vaccination_zone = zn
 
             if st != curr_state:
                 rs.state_segments.append((seg_start_t, t, curr_state))
-                if ev_name not in ("Infection", "Recovery"):
+                if ev_name not in ("Infection", "Recovery", "Vaccination"):
                     inferred_transitions.append((t, rid, f"{curr_state}->{st}", ev_name, zn))
                     if curr_state == "I" and st == "R" and rs.recovery_t is None:
                         rs.inferred_recovery_t = t
+                    elif st == "V" and rs.vaccination_t is None:
+                        rs.inferred_vaccination_t = t
                 seg_start_t = t
                 curr_state = st
 
@@ -231,7 +252,9 @@ def analyze_run(path: Path) -> RunAnalysis:
 
     infection_events = [e for e in entries if e.get("Event") == "Infection"]
     recovery_events = [e for e in entries if e.get("Event") == "Recovery"]
+    vaccination_events = [e for e in entries if e.get("Event") == "Vaccination"]
     infections_by_zone = Counter(str(e.get("Zone", "?")) for e in infection_events)
+    vaccinations_by_zone = Counter(str(e.get("Zone", "?")) for e in vaccination_events)
 
     return RunAnalysis(
         path=path,
@@ -246,15 +269,17 @@ def analyze_run(path: Path) -> RunAnalysis:
         peak_end_t=peak_end_t,
         outbreak_end_t=outbreak_end_t,
         infections_by_zone=infections_by_zone,
+        vaccinations_by_zone=vaccinations_by_zone,
         zone_dwell_s=dict(zone_dwell_s),
         robots=robots,
         infection_events=infection_events,
         recovery_events=recovery_events,
+        vaccination_events=vaccination_events,
         inferred_transitions=inferred_transitions,
     )
 
 
-def _plot_sir_curves(ax: plt.Axes, run: RunAnalysis) -> None:
+def _plot_sir_curves(ax: plt.Axes, run: RunAnalysis, vax_start_s: float | None = DEFAULT_VAX_START_S) -> None:
     ts = [p[0] for p in run.sir_timeline]
     s_vals = [p[1] for p in run.sir_timeline]
     i_vals = [p[2] for p in run.sir_timeline]
@@ -264,10 +289,25 @@ def _plot_sir_curves(ax: plt.Axes, run: RunAnalysis) -> None:
     ax.step(ts, s_vals, where="post", label="Susceptible (S)", color=SIR_COLORS["S"], linewidth=2.2)
     ax.step(ts, i_vals, where="post", label="Infected (I)", color=SIR_COLORS["I"], linewidth=2.4)
     ax.step(ts, r_vals, where="post", label="Recovered (R)", color=SIR_COLORS["R"], linewidth=2.2)
-    if any(v_vals):
-        ax.step(ts, v_vals, where="post", label="Vaccinated (V)", color=SIR_COLORS["V"], linewidth=2.0)
+    if any(v_vals) or run.vaccination_events:
+        ax.step(ts, v_vals, where="post", label="Vaccinated (V)", color=SIR_COLORS["V"], linewidth=2.2)
+        ax.fill_between(ts, v_vals, step="post", color=SIR_COLORS["V"], alpha=0.10)
 
     ax.fill_between(ts, i_vals, step="post", color=SIR_COLORS["I"], alpha=0.14)
+
+    if vax_start_s is not None and 0 < vax_start_s <= run.end_t:
+        ax.axvline(vax_start_s, color=SIR_COLORS["V"], linestyle=":", linewidth=1.3, alpha=0.85)
+        zone_note = f" ({DEFAULT_VAX_ZONE})" if DEFAULT_VAX_ZONE else ""
+        ax.text(
+            vax_start_s + 2,
+            len(run.robot_ids) * 0.92,
+            f"Vax open @ {vax_start_s:.0f}s{zone_note}",
+            ha="left",
+            va="top",
+            fontsize=8,
+            color=SIR_COLORS["V"],
+            fontweight="bold",
+        )
 
     if run.peak_infected > 0:
         ax.annotate(
@@ -339,24 +379,29 @@ def _plot_robot_timeline(ax: plt.Axes, run: RunAnalysis) -> None:
         if rec_t is not None:
             marker = "D" if rs.recovery_t is not None else "d"
             ax.scatter(rec_t, idx, marker=marker, s=42, color="white", edgecolor="#14532D", linewidth=1.1, zorder=5)
+        vax_t = rs.vaccination_t if rs.vaccination_t is not None else rs.inferred_vaccination_t
+        if vax_t is not None:
+            ax.scatter(vax_t, idx, marker="^", s=65, color="#EDE9FE", edgecolor="#5B21B6", linewidth=1.1, zorder=5)
 
     ax.set_yticks(y_positions)
     ax.set_yticklabels(y_labels, fontsize=8.5)
     ax.set_ylim(len(run.robot_ids) + 0.6, -0.7)
     ax.set_xlim(0, max(run.end_t * 1.02, 10))
     ax.set_xlabel("Time (s)")
-    ax.set_title("Per-Robot SIR Timeline & Zone Changes", fontsize=11, fontweight="bold")
+    ax.set_title("Per-Robot SIR/V Timeline & Zone Changes", fontsize=11, fontweight="bold")
     ax.grid(True, axis="x", linestyle=":", alpha=0.5)
 
     legend_handles = [
         mpatches.Patch(color=SIR_COLORS["S"], label="S"),
         mpatches.Patch(color=SIR_COLORS["I"], label="I"),
         mpatches.Patch(color=SIR_COLORS["R"], label="R"),
+        mpatches.Patch(color=SIR_COLORS["V"], label="V"),
         plt.Line2D([0], [0], marker="*", color="w", label="Infection", markerfacecolor="#FEF08A", markeredgecolor="#991B1B", markersize=9),
         plt.Line2D([0], [0], marker="D", color="w", label="Recovery", markerfacecolor="white", markeredgecolor="#14532D", markersize=6),
+        plt.Line2D([0], [0], marker="^", color="w", label="Vaccination", markerfacecolor="#EDE9FE", markeredgecolor="#5B21B6", markersize=7),
         plt.Line2D([0], [0], marker="o", color="w", label="Zone change", markerfacecolor="#475569", markeredgecolor="white", markersize=6),
     ]
-    ax.legend(handles=legend_handles, loc="lower center", ncol=6, fontsize=7.5, framealpha=0.95)
+    ax.legend(handles=legend_handles, loc="lower center", ncol=4, fontsize=7.5, framealpha=0.95)
 
 
 def _plot_zone_hotspots(ax: plt.Axes, run: RunAnalysis) -> None:
@@ -394,9 +439,11 @@ def _plot_zone_hotspots(ax: plt.Axes, run: RunAnalysis) -> None:
 
     ax2 = ax.twinx()
     ax2.plot(x, inf_vals, color="#111827", marker="o", linewidth=2.0, markersize=7, label="Infections")
-    for xi, cnt in zip(x, inf_vals):
+    for xi, z, cnt in zip(x, zones, inf_vals):
+        vax_cnt = run.vaccinations_by_zone.get(z, 0)
+        label = f"{cnt} inf\n{vax_cnt} vax" if vax_cnt > 0 else f"{cnt} inf"
         ax2.annotate(
-            f"{cnt} inf",
+            label,
             xy=(xi, cnt),
             xytext=(0, 7),
             textcoords="offset points",
@@ -444,6 +491,7 @@ def _plot_exposure_and_mobility(ax: plt.Axes, run: RunAnalysis) -> None:
 
     legend_handles = [
         mpatches.Patch(color=SIR_COLORS["R"], label="Ended R"),
+        mpatches.Patch(color=SIR_COLORS["V"], label="Ended V"),
         mpatches.Patch(color=SIR_COLORS["S"], label="Ended S"),
         mpatches.Patch(color=SIR_COLORS["I"], label="Ended I"),
     ]
@@ -464,8 +512,9 @@ def save_dashboard(run: RunAnalysis, out_dir: Path, split: bool = False) -> list
     final_counts = Counter(r.end_state for r in run.robots.values())
     subtitle = (
         f"{run.path.name}  |  Duration: {run.duration_s:.1f}s  |  Robots: {len(run.robot_ids)}  |  "
-        f"Infections: {len(run.infection_events)}  |  Peak I: {run.peak_infected}  |  "
-        f"Final: S={final_counts['S']}, I={final_counts['I']}, R={final_counts['R']}"
+        f"Infections: {len(run.infection_events)}  |  Vaccinations: {len(run.vaccination_events)}  |  "
+        f"Peak I: {run.peak_infected}  |  "
+        f"Final: S={final_counts['S']}, I={final_counts['I']}, R={final_counts['R']}, V={final_counts['V']}"
     )
     fig.suptitle(subtitle, fontsize=12.5, fontweight="bold", y=0.985)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
@@ -497,15 +546,23 @@ def save_dashboard(run: RunAnalysis, out_dir: Path, split: bool = False) -> list
 
 def save_comparison(runs: list[RunAnalysis], out_dir: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
-    fig, (ax_i, ax_r) = plt.subplots(1, 2, figsize=(14, 5.5), dpi=160)
+    has_vax = any(any(p[4] for p in run.sir_timeline) for run in runs)
+    if has_vax:
+        fig, (ax_i, ax_r, ax_v) = plt.subplots(1, 3, figsize=(18, 5.5), dpi=160)
+    else:
+        fig, (ax_i, ax_r) = plt.subplots(1, 2, figsize=(14, 5.5), dpi=160)
+        ax_v = None
 
     for run in runs:
         ts = [p[0] for p in run.sir_timeline]
         i_vals = [p[2] for p in run.sir_timeline]
         r_vals = [p[3] for p in run.sir_timeline]
+        v_vals = [p[4] for p in run.sir_timeline]
         label = f"{run.path.stem} (N={len(run.robot_ids)}, peak I={run.peak_infected})"
         ax_i.step(ts, i_vals, where="post", linewidth=2.0, label=label)
         ax_r.step(ts, r_vals, where="post", linewidth=2.0, label=label)
+        if ax_v is not None:
+            ax_v.step(ts, v_vals, where="post", linewidth=2.0, label=label)
 
     ax_i.set_title("Infected (I) Comparison Across Runs", fontsize=11, fontweight="bold")
     ax_i.set_xlabel("Time (s)")
@@ -518,6 +575,13 @@ def save_comparison(runs: list[RunAnalysis], out_dir: Path) -> Path:
     ax_r.set_ylabel("Recovered Robots")
     ax_r.grid(True, linestyle=":", alpha=0.5)
     ax_r.legend(fontsize=8)
+
+    if ax_v is not None:
+        ax_v.set_title("Vaccinated (V) Comparison Across Runs", fontsize=11, fontweight="bold")
+        ax_v.set_xlabel("Time (s)")
+        ax_v.set_ylabel("Vaccinated Robots")
+        ax_v.grid(True, linestyle=":", alpha=0.5)
+        ax_v.legend(fontsize=8)
 
     fig.tight_layout()
     out_path = out_dir / "runs_comparison.png"
@@ -535,6 +599,7 @@ def print_summary(run: RunAnalysis) -> None:
     )
     print(
         f"Infections: {len(run.infection_events)} | Recoveries: {len(run.recovery_events)} | "
+        f"Vaccinations: {len(run.vaccination_events)} | "
         f"Peak I: {run.peak_infected} ({run.peak_start_t:.1f}s–{run.peak_end_t:.1f}s) | "
         f"Outbreak ended: {f'{run.outbreak_end_t:.1f}s' if run.outbreak_end_t is not None else 'still active'}"
     )
@@ -544,6 +609,9 @@ def print_summary(run: RunAnalysis) -> None:
     if run.infections_by_zone:
         z_str = ", ".join(f"{z}: {c}" for z, c in run.infections_by_zone.most_common())
         print(f"Infections by zone: {z_str}")
+    if run.vaccinations_by_zone:
+        v_str = ", ".join(f"{z}: {c}" for z, c in run.vaccinations_by_zone.most_common())
+        print(f"Vaccinations by zone: {v_str}")
     if run.inferred_transitions:
         print("Inferred transitions (missed explicit event):")
         for t, rid, trans, ev, zn in run.inferred_transitions:

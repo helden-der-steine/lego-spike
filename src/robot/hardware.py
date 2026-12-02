@@ -44,6 +44,7 @@ BEEP_START_FREQ_HZ: int = _SPEAKER.start_freq_hz
 BEEP_START_DURATION_MS: int = _SPEAKER.start_duration_ms
 BEEP_INFECTION_FREQ_HZ: int = _SPEAKER.infection_freq_hz
 BEEP_RECOVERY_FREQ_HZ: int = _SPEAKER.recovery_freq_hz
+BEEP_VACCINATION_FREQ_HZ: int = _SPEAKER.vaccination_freq_hz
 BEEP_EVENT_DURATION_MS: int = _SPEAKER.event_duration_ms
 BEEP_STOP_FREQ_HZ: int = _SPEAKER.stop_freq_hz
 BEEP_STOP_DURATION_MS: int = _SPEAKER.stop_duration_ms

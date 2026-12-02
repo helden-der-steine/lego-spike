@@ -16,6 +16,12 @@ class SimulationConfig:
     infection_check_interval_ms: int = 1000
     infection_prob_per_sec: float = 0.05
     recovery_duration_ms: int = 120000
+    vaccination_start_ms: int = 60000
+    vaccination_zone: Zone = Zone.GREEN
+    vaccination_dwell_ms: int = 30000
+    vaccination_check_interval_ms: int = 1000
+    vaccination_prob_per_sec: float = 0.05
+    allow_infected_vaccination: bool = False
     log_interval_ms: int = 5000
     peer_contact_timeout_ms: int = 2500
     peer_state_timeout_ms: int = 15000
@@ -44,6 +50,7 @@ class SpeakerConfig:
     start_duration_ms: int = 200
     infection_freq_hz: int = 600
     recovery_freq_hz: int = 800
+    vaccination_freq_hz: int = 1200
     event_duration_ms: int = 150
     stop_freq_hz: int = 400
     stop_duration_ms: int = 300

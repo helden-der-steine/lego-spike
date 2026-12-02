@@ -27,6 +27,19 @@ infection_check_interval_ms = 1000
 infection_prob_per_sec = 0.05       # Probability per roll (0.0 .. 1.0)
 recovery_duration_ms = 120000       # Duration in 'I' before recovering to 'R' (immune)
 
+# Vaccination campaign rules:
+# Once `now_ms >= vaccination_start_ms`, an eligible robot staying in `vaccination_zone`
+# for at least `vaccination_dwell_ms` rolls `random() < vaccination_prob_per_sec` once
+# every `vaccination_check_interval_ms`. Vaccinated ('V') robots are completely immune
+# and do not transmit infection. Set `allow_infected_vaccination = true` to also allow
+# Infected ('I') robots to be vaccinated.
+vaccination_start_ms = 60000        # Elapsed time before vaccination becomes available
+vaccination_zone = "Green"          # Arena zone offering vaccination ("Red", "Yellow", "Green", "Blue")
+vaccination_dwell_ms = 30000        # Minimum continuous dwell time in vaccination_zone before rolling
+vaccination_check_interval_ms = 1000  # Roll interval once dwell threshold is met
+vaccination_prob_per_sec = 0.05     # Probability per roll (0.0 .. 1.0)
+allow_infected_vaccination = false  # Set true to allow Infected ('I') robots to be vaccinated
+
 # Telemetry & peer-tracking timeouts:
 # Periodic telemetry snapshot & BLE broadcast interval
 log_interval_ms = 5000
@@ -79,7 +92,8 @@ start_freq_hz = 1000                 # Startup beep pitch (Hz)
 start_duration_ms = 200              # Startup beep duration
 infection_freq_hz = 600              # Infection event beep pitch (Hz)
 recovery_freq_hz = 800               # Recovery event beep pitch (Hz)
-event_duration_ms = 150              # Infection/recovery beep duration
+vaccination_freq_hz = 1200           # Vaccination event beep pitch (Hz)
+event_duration_ms = 150              # Infection/recovery/vaccination beep duration
 stop_freq_hz = 400                   # Shutdown beep pitch (Hz)
 stop_duration_ms = 300               # Shutdown beep duration
 

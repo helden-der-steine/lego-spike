@@ -26,7 +26,7 @@ from bleak import BleakScanner
 
 from host.ble_broadcaster import ChannelZeroBroadcaster, DEFAULT_BROADCAST_DURATION_S
 from host.ble_codec import decode_pybricks_payload
-from shared.enums import ControlCommand, EventCode, EventName, SIRState
+from shared.enums import ControlCommand, EventCode, EventName, SIRState, VaccinatedStatus
 from shared.models import NO_CONTACT_ID, TelemetryEntry
 from shared.protocol import (
     CONTROL_CHANNEL,
@@ -203,6 +203,11 @@ class CentralHub:
             )
 
             stats = get_robot_stats(robot_id)
+            vaccinated_label = (
+                VaccinatedStatus.YES
+                if sir_state == SIRState.VACCINATED or event_name == EventName.VACCINATION
+                else stats.vaccinated_label()
+            )
             entry = build_telemetry_entry(
                 timestamp_s=elapsed_s,
                 robot_id=robot_id,
@@ -210,7 +215,7 @@ class CentralHub:
                 zone=zone,
                 sir_state=sir_state,
                 agent_type=stats.agent_type,
-                vaccinated=stats.vaccinated_label(),
+                vaccinated=vaccinated_label,
                 contact_id=contact_id,
             )
             self.record_entry(entry, seq_num=seq_num)
