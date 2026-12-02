@@ -35,6 +35,10 @@ INFECTION_CHECK_INTERVAL_MS = SIM_CONFIG.infection_check_interval_ms
 INFECTION_PROB_PER_SEC = SIM_CONFIG.infection_prob_per_sec
 RECOVERY_DURATION_MS = SIM_CONFIG.recovery_duration_ms
 
+# Deadly illness periodic mortality parameters
+DEATH_CHECK_INTERVAL_MS = SIM_CONFIG.death_check_interval_ms
+DEATH_PROB_PER_SEC = SIM_CONFIG.death_prob_per_sec
+
 # Telemetry & peer-tracking timeouts
 LOG_INTERVAL_MS = SIM_CONFIG.log_interval_ms
 PEER_CONTACT_TIMEOUT_MS = SIM_CONFIG.peer_contact_timeout_ms

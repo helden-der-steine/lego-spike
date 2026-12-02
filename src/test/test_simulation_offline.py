@@ -37,7 +37,7 @@ from enum import Enum
 from host.ble_codec import PybricksValueType, decode_pybricks_payload, encode_pybricks_payload
 from host.central_hub import CentralHub
 from host.log_saver import save_json_log
-from robot.hardware import ICON_I, ICON_R, ICON_S, ICON_V, detect_zone
+from robot.hardware import ICON_D, ICON_I, ICON_R, ICON_S, ICON_V, detect_zone
 from robot.navigation import (
     BACKUP_DURATION_MS,
     DRIVE_SPEED_MM_S,
@@ -76,7 +76,13 @@ from shared.sim_config import (
 class TestPybricksAgent(unittest.TestCase):
     def test_icons_dimensions(self):
         self.assertEqual(CONTROL_CHANNEL, 0)
-        for name, icon in [("ICON_I", ICON_I), ("ICON_S", ICON_S), ("ICON_R", ICON_R), ("ICON_V", ICON_V)]:
+        for name, icon in [
+            ("ICON_I", ICON_I),
+            ("ICON_S", ICON_S),
+            ("ICON_R", ICON_R),
+            ("ICON_V", ICON_V),
+            ("ICON_D", ICON_D),
+        ]:
             self.assertEqual(len(icon.grid), 5, f"{name} must have 5 rows")
             for row in icon.grid:
                 self.assertEqual(len(row), 5, f"Each row in {name} must have 5 columns")
@@ -116,7 +122,7 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(vals, [3, 4.0, "S", "0", 5])
 
     def test_protocol_event_mapping_roundtrip(self):
-        for event_name in ("Sample", "Start", "change_zone", "Infection", "Recovery"):
+        for event_name in ("Sample", "Start", "change_zone", "Infection", "Recovery", "Death"):
             code = event_code_from_name(event_name)
             self.assertEqual(event_name_from_code(code), event_name)
 
@@ -556,6 +562,16 @@ class TestPybricksAgent(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_port)
 
+        bad_death_prob = deepcopy(raw_toml)
+        bad_death_prob["simulation"]["death_prob_per_sec"] = -0.1
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_death_prob)
+
+        bad_death_interval = deepcopy(raw_toml)
+        bad_death_interval["simulation"]["death_check_interval_ms"] = 0
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_death_interval)
+
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = Path(tmpdir) / "generated_config.py"
             sync_hub_config(output_path=out_file)
@@ -774,6 +790,94 @@ class TestPybricksAgent(unittest.TestCase):
             # Attempt 1 saw Robot 7 still broadcasting -> retried on Attempt 2 -> all silent
             self.assertEqual(calls, [ControlCommand.STOP, ControlCommand.STOP])
             self.assertFalse(chub.run_started)
+
+    def test_periodic_mortality_while_infected(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import DEATH_CHECK_INTERVAL_MS, DEATH_PROB_PER_SEC
+
+        self.assertEqual(DEATH_CHECK_INTERVAL_MS, 1000)
+        self.assertEqual(DEATH_PROB_PER_SEC, 0.005)
+        self.assertEqual(SIRState.DEAD, "D")
+
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+
+            # Susceptible robot is not subject to mortality
+            s_sim = SIRSimulation(initial_infected=False)
+            self.assertFalse(s_sim.check_death(0))
+            self.assertFalse(s_sim.check_death(10000))
+            self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
+
+            # Infected robot waits one check interval before rolling mortality
+            i_sim = SIRSimulation(initial_infected=True)
+            self.assertFalse(i_sim.check_death(0))
+            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS - 1))
+
+            # Survives a high roll, then dies on the next interval with a low roll
+            sir_simulation.random.random = lambda: 0.99
+            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS))
+            self.assertEqual(i_sim.sir_state, SIRState.INFECTED)
+
+            sir_simulation.random.random = lambda: 0.0
+            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS + 500))
+            self.assertTrue(i_sim.check_death(2 * DEATH_CHECK_INTERVAL_MS))
+            self.assertEqual(i_sim.sir_state, SIRState.DEAD)
+            self.assertIsNone(i_sim.infected_since_ms)
+
+            # Dead robot cannot recover or be re-infected
+            self.assertFalse(i_sim.check_recovery(RECOVERY_DURATION_MS + 10000))
+            i_sim.current_zone = Zone.RED
+            i_sim.observe_peer_packet(3, SIRState.INFECTED, Zone.RED, 50000)
+            self.assertIsNone(i_sim.check_zone_infection(50000))
+            self.assertEqual(i_sim.sir_state, SIRState.DEAD)
+
+            # Dead peer does not infect Susceptible robots
+            s_sim.current_zone = Zone.RED
+            s_sim.observe_peer_packet(2, SIRState.DEAD, Zone.RED, 10000)
+            self.assertIsNone(s_sim.check_zone_infection(10000))
+            s_sim.observe_peer_packet(2, SIRState.DEAD, Zone.RED, 50000)
+            self.assertIsNone(s_sim.check_zone_infection(50000))
+            self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_central_hub_and_plot_analysis_for_deadly_illness(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(output_dir=tmpdir)
+            chub.handle_broadcast_packet(1, [1, 0.0, "S", "Blue", 1, "A"])
+            chub.handle_broadcast_packet(2, [2, 0.0, "I", "Red", 1, "A"])
+            chub.handle_broadcast_packet(2, [2, 42.0, "D", "Red", 2, "D"])
+
+            self.assertEqual(chub.current_run_entries[-1].event, EventName.DEATH)
+            self.assertEqual(chub.current_run_entries[-1].sir_state, SIRState.DEAD)
+            # No infected robots remain once robot 2 dies
+            self.assertFalse(chub.is_simulation_finished(now=50.0, confirm_s=5.0))
+            self.assertTrue(chub.is_simulation_finished(now=55.0, confirm_s=5.0))
+
+            saved = chub.save_run()
+            self.assertIsNotNone(saved)
+            assert saved is not None
+
+            orig_mpl = {k: sys.modules.get(k) for k in ("matplotlib", "matplotlib.patches", "matplotlib.pyplot")}
+            try:
+                for k in orig_mpl:
+                    if orig_mpl[k] is None:
+                        sys.modules[k] = MagicMock()
+                from host.plot_runs import analyze_run
+
+                analysis = analyze_run(saved)
+                self.assertEqual(len(analysis.death_events), 1)
+                self.assertEqual(analysis.deaths_by_zone["Red"], 1)
+                self.assertEqual(analysis.robots[2].death_t, 42.0)
+                self.assertEqual(analysis.robots[2].end_state, "D")
+                self.assertEqual(analysis.inferred_transitions, [])
+                self.assertEqual(analysis.sir_timeline[-1][5], 1)
+                self.assertEqual(analysis.outbreak_end_t, 42.0)
+            finally:
+                for k, v in orig_mpl.items():
+                    if v is None:
+                        sys.modules.pop(k, None)
 
 
 if __name__ == "__main__":

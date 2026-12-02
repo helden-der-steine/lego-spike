@@ -9,6 +9,8 @@ import random
 from shared.enums import SIRState, Zone
 from shared.models import PeerStatus
 from shared.sim_config import (
+    DEATH_CHECK_INTERVAL_MS,
+    DEATH_PROB_PER_SEC,
     INFECTION_CHECK_INTERVAL_MS,
     INFECTION_CONTACT_MS,
     INFECTION_PROB_PER_SEC,
@@ -19,19 +21,21 @@ from shared.sim_config import (
 
 
 class SIRSimulation:
-    """Tracks this robot's SIR state, zone co-location timers, and peer states."""
+    """Tracks this robot's SIRD state, zone co-location timers, and peer states."""
 
     def __init__(self, initial_infected=False):
         self.initial_infected = initial_infected
         self.sir_state = SIRState.INFECTED if initial_infected else SIRState.SUSCEPTIBLE
         self.infected_since_ms = 0 if initial_infected else None
+        self.last_death_roll_ms = 0 if initial_infected else None
         self.current_zone = Zone.UNKNOWN
         self.peers = {}  # robot_id -> PeerStatus
 
     def reset_run(self):
-        """Resets run-scoped peer tracking and infection timer."""
+        """Resets run-scoped peer tracking and infection/mortality timers."""
         self.peers.clear()
         self.infected_since_ms = 0 if self.sir_state == SIRState.INFECTED else None
+        self.last_death_roll_ms = 0 if self.sir_state == SIRState.INFECTED else None
 
     def clear_peer_contact(self, other_id=None):
         """Clears co-location contact timers for one peer, or all peers if `other_id` is None."""
@@ -104,6 +108,7 @@ class SIRSimulation:
                     if self._should_roll_infection(peer, now_ms) and random.random() < INFECTION_PROB_PER_SEC:
                         self.sir_state = SIRState.INFECTED
                         self.infected_since_ms = now_ms
+                        self.last_death_roll_ms = now_ms
                         self.clear_peer_contact()
                         return other_id
             else:
@@ -125,5 +130,29 @@ class SIRSimulation:
         if now_ms - self.infected_since_ms >= RECOVERY_DURATION_MS:
             self.sir_state = SIRState.RECOVERED
             self.infected_since_ms = None
+            self.last_death_roll_ms = None
             return True
+        return False
+
+    def check_death(self, now_ms):
+        """
+        Periodically rolls mortality risk while this robot is Infected ('I').
+
+        Rolls `random() < DEATH_PROB_PER_SEC` once every `DEATH_CHECK_INTERVAL_MS`.
+        Transitions 'I' -> 'D' (Deceased) and returns True if death occurred.
+        """
+        if self.sir_state != SIRState.INFECTED:
+            self.last_death_roll_ms = None
+            return False
+        if self.last_death_roll_ms is None:
+            self.last_death_roll_ms = now_ms
+            return False
+        if now_ms - self.last_death_roll_ms >= DEATH_CHECK_INTERVAL_MS:
+            self.last_death_roll_ms = now_ms
+            if random.random() < DEATH_PROB_PER_SEC:
+                self.sir_state = SIRState.DEAD
+                self.infected_since_ms = None
+                self.last_death_roll_ms = None
+                self.clear_peer_contact()
+                return True
         return False

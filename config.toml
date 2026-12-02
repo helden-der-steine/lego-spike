@@ -27,6 +27,13 @@ infection_check_interval_ms = 1000
 infection_prob_per_sec = 0.05       # Probability per roll (0.0 .. 1.0)
 recovery_duration_ms = 120000       # Duration in 'I' before recovering to 'R' (immune)
 
+# Deadly illness (periodic mortality risk while Infected 'I'):
+# While in 'I', the robot rolls `random() < death_prob_per_sec` once every
+# `death_check_interval_ms`. On death it transitions to 'D' (Deceased), stops
+# driving immediately, and continues broadcasting periodic 'D' telemetry.
+death_check_interval_ms = 1000      # Mortality roll interval while infected
+death_prob_per_sec = 0.005          # Probability per roll (0.0 .. 1.0)
+
 # Telemetry & peer-tracking timeouts:
 # Periodic telemetry snapshot & BLE broadcast interval
 log_interval_ms = 5000
@@ -79,7 +86,8 @@ start_freq_hz = 1000                 # Startup beep pitch (Hz)
 start_duration_ms = 200              # Startup beep duration
 infection_freq_hz = 600              # Infection event beep pitch (Hz)
 recovery_freq_hz = 800               # Recovery event beep pitch (Hz)
-event_duration_ms = 150              # Infection/recovery beep duration
+death_freq_hz = 300                  # Death event beep pitch (Hz)
+event_duration_ms = 150              # Infection/recovery/death beep duration
 stop_freq_hz = 400                   # Shutdown beep pitch (Hz)
 stop_duration_ms = 300               # Shutdown beep duration
 

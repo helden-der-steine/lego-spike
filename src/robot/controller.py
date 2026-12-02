@@ -13,6 +13,7 @@ from pybricks.parameters import Color
 from pybricks.tools import StopWatch, wait
 
 from robot.hardware import (
+    BEEP_DEATH_FREQ_HZ,
     BEEP_EVENT_DURATION_MS,
     BEEP_INFECTION_FREQ_HZ,
     BEEP_RECOVERY_FREQ_HZ,
@@ -30,7 +31,7 @@ from robot.hardware import (
 )
 from robot.navigation import ZoneNavigator
 from robot.sir_simulation import SIRSimulation
-from shared.enums import ControlCommand, EventName
+from shared.enums import ControlCommand, EventName, SIRState
 from shared.models import NO_CONTACT_ID
 from shared.protocol import (
     CMD_START_STR,
@@ -254,13 +255,14 @@ def main():
         now_ms = stopwatch.time()
 
         # 0. Zone detection, directional transitions, and obstacle/edge avoidance
+        is_alive = sim.sir_state != SIRState.DEAD
         detected = detect_zone(color_sensor)
-        distance_mm = read_distance_mm(distance_sensor)
+        distance_mm = read_distance_mm(distance_sensor) if is_alive else None
         new_zone = navigator.step(
             now_ms,
             sim.current_zone,
             detected,
-            movement_enabled=ENABLE_MOVEMENT,
+            movement_enabled=(ENABLE_MOVEMENT and is_alive),
             distance_mm=distance_mm,
         )
         if new_zone is not None:
@@ -285,7 +287,16 @@ def main():
             log_sample(EventName.RECOVERY)
             last_event_ms = now_ms
 
-        # 3. Periodic telemetry snapshot (defer briefly after an event so host BLE catches it)
+        # 3. Periodic mortality check while infected (robot stops immediately on death)
+        if sim.check_death(now_ms):
+            if drive_base:
+                drive_base.stop()
+            show_state(hub, sim.sir_state)
+            hub.speaker.beep(frequency=BEEP_DEATH_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
+            log_sample(EventName.DEATH)
+            last_event_ms = now_ms
+
+        # 4. Periodic telemetry snapshot (defer briefly after an event so host BLE catches it)
         if now_ms - last_log_ms >= LOG_INTERVAL_MS and now_ms - last_event_ms >= EVENT_BROADCAST_HOLD_MS:
             log_sample(EventName.SAMPLE)
             last_log_ms = now_ms

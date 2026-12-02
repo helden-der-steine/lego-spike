@@ -29,6 +29,7 @@ EVENT_NAME_TO_CODE = {
     EventName.CHANGE_ZONE: EventCode.CHANGE_ZONE,
     EventName.INFECTION: EventCode.INFECTION,
     EventName.RECOVERY: EventCode.RECOVERY,
+    EventName.DEATH: EventCode.DEATH,
 }
 
 EVENT_CODE_TO_NAME = {
