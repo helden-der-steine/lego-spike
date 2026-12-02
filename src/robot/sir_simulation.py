@@ -12,6 +12,8 @@ from shared.sim_config import (
     INFECTION_CHECK_INTERVAL_MS,
     INFECTION_CONTACT_MS,
     INFECTION_PROB_PER_SEC,
+    LOCKDOWN_INFECTION_PROB_PER_SEC,
+    LOCKDOWN_START_MS,
     PEER_CONTACT_TIMEOUT_MS,
     PEER_STATE_TIMEOUT_MS,
     RECOVERY_DURATION_MS,
@@ -79,17 +81,31 @@ class SIRSimulation:
             return True
         return False
 
+    def is_lockdown_active(self, now_ms):
+        """Returns True once elapsed run time has reached LOCKDOWN_START_MS."""
+        return now_ms >= LOCKDOWN_START_MS
+
+    def current_infection_prob(self, now_ms):
+        """Returns the active per-roll infection probability at `now_ms`."""
+        if self.is_lockdown_active(now_ms):
+            return LOCKDOWN_INFECTION_PROB_PER_SEC
+        return INFECTION_PROB_PER_SEC
+
     def check_zone_infection(self, now_ms):
         """
         Evaluates co-location with infected peers in the same valid zone.
 
         If this robot is susceptible and shares a valid zone with an infected peer for
-        at least INFECTION_CONTACT_MS, rolls once per second with INFECTION_PROB_PER_SEC.
+        at least INFECTION_CONTACT_MS, rolls once per second with the active infection
+        probability (INFECTION_PROB_PER_SEC before LOCKDOWN_START_MS, and
+        LOCKDOWN_INFECTION_PROB_PER_SEC once lockdown is active).
         Returns the infecting peer's ID if infection occurred, else None.
         """
         if self.sir_state != SIRState.SUSCEPTIBLE or self.current_zone == Zone.UNKNOWN:
             self.clear_peer_contact()
             return None
+
+        infection_prob = self.current_infection_prob(now_ms)
 
         for other_id, peer in list(self.peers.items()):
             if now_ms - peer.last_seen_ms > PEER_CONTACT_TIMEOUT_MS:
@@ -101,7 +117,7 @@ class SIRSimulation:
                 if peer.contact_start_ms is None:
                     peer.contact_start_ms = now_ms
                 elif now_ms - peer.contact_start_ms >= INFECTION_CONTACT_MS:
-                    if self._should_roll_infection(peer, now_ms) and random.random() < INFECTION_PROB_PER_SEC:
+                    if self._should_roll_infection(peer, now_ms) and random.random() < infection_prob:
                         self.sir_state = SIRState.INFECTED
                         self.infected_since_ms = now_ms
                         self.clear_peer_contact()

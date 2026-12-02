@@ -22,6 +22,13 @@ matplotlib.use("Agg")
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 
+try:
+    from shared.sim_config import LOCKDOWN_START_MS
+
+    DEFAULT_LOCKDOWN_START_S: float | None = LOCKDOWN_START_MS / 1000.0
+except Exception:
+    DEFAULT_LOCKDOWN_START_S = None
+
 VALID_SIR_STATES = ("S", "I", "R", "V")
 STANDARD_ZONES = ("Red", "Yellow", "Green", "Blue")
 
@@ -254,7 +261,9 @@ def analyze_run(path: Path) -> RunAnalysis:
     )
 
 
-def _plot_sir_curves(ax: plt.Axes, run: RunAnalysis) -> None:
+def _plot_sir_curves(
+    ax: plt.Axes, run: RunAnalysis, lockdown_start_s: float | None = DEFAULT_LOCKDOWN_START_S
+) -> None:
     ts = [p[0] for p in run.sir_timeline]
     s_vals = [p[1] for p in run.sir_timeline]
     i_vals = [p[2] for p in run.sir_timeline]
@@ -268,6 +277,19 @@ def _plot_sir_curves(ax: plt.Axes, run: RunAnalysis) -> None:
         ax.step(ts, v_vals, where="post", label="Vaccinated (V)", color=SIR_COLORS["V"], linewidth=2.0)
 
     ax.fill_between(ts, i_vals, step="post", color=SIR_COLORS["I"], alpha=0.14)
+
+    if lockdown_start_s is not None and 0 < lockdown_start_s <= run.end_t:
+        ax.axvline(lockdown_start_s, color="#D97706", linestyle="--", linewidth=1.3, alpha=0.85)
+        ax.text(
+            lockdown_start_s + 2,
+            len(run.robot_ids) * 0.92,
+            f"Lockdown @ {lockdown_start_s:.0f}s",
+            ha="left",
+            va="top",
+            fontsize=8,
+            color="#B45309",
+            fontweight="bold",
+        )
 
     if run.peak_infected > 0:
         ax.annotate(

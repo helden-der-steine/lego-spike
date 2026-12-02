@@ -96,6 +96,10 @@ def _validate_simulation(raw_sim):
             raw_sim, "infection_prob_per_sec", "simulation", min_val=0.0, max_val=1.0
         ),
         recovery_duration_ms=_require_int(raw_sim, "recovery_duration_ms", "simulation", min_val=1),
+        lockdown_start_ms=_require_int(raw_sim, "lockdown_start_ms", "simulation", min_val=0),
+        lockdown_infection_prob_per_sec=_require_float(
+            raw_sim, "lockdown_infection_prob_per_sec", "simulation", min_val=0.0, max_val=1.0
+        ),
         log_interval_ms=_require_int(raw_sim, "log_interval_ms", "simulation", min_val=1),
         peer_contact_timeout_ms=_require_int(raw_sim, "peer_contact_timeout_ms", "simulation", min_val=1),
         peer_state_timeout_ms=_require_int(raw_sim, "peer_state_timeout_ms", "simulation", min_val=1),

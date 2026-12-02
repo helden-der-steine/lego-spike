@@ -556,6 +556,16 @@ class TestPybricksAgent(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_port)
 
+        bad_lockdown_start = deepcopy(raw_toml)
+        bad_lockdown_start["simulation"]["lockdown_start_ms"] = -1
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_lockdown_start)
+
+        bad_lockdown_prob = deepcopy(raw_toml)
+        bad_lockdown_prob["simulation"]["lockdown_infection_prob_per_sec"] = 1.5
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_lockdown_prob)
+
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = Path(tmpdir) / "generated_config.py"
             sync_hub_config(output_path=out_file)
@@ -774,6 +784,58 @@ class TestPybricksAgent(unittest.TestCase):
             # Attempt 1 saw Robot 7 still broadcasting -> retried on Attempt 2 -> all silent
             self.assertEqual(calls, [ControlCommand.STOP, ControlCommand.STOP])
             self.assertFalse(chub.run_started)
+
+    def test_timed_lockdown_lowers_infection_rate(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import LOCKDOWN_INFECTION_PROB_PER_SEC, LOCKDOWN_START_MS
+
+        self.assertEqual(LOCKDOWN_START_MS, 60000)
+        self.assertEqual(LOCKDOWN_INFECTION_PROB_PER_SEC, 0.01)
+        self.assertLess(LOCKDOWN_INFECTION_PROB_PER_SEC, INFECTION_PROB_PER_SEC)
+
+        orig_random = sir_simulation.random.random
+        try:
+            # Probability threshold strictly between lockdown (0.01) and normal (0.05)
+            mid_roll = (LOCKDOWN_INFECTION_PROB_PER_SEC + INFECTION_PROB_PER_SEC) / 2.0
+
+            # 1. Before LOCKDOWN_START_MS, mid_roll succeeds (< 0.05)
+            sim_before = SIRSimulation(initial_infected=False)
+            sim_before.current_zone = Zone.RED
+            self.assertFalse(sim_before.is_lockdown_active(LOCKDOWN_START_MS - 1))
+            self.assertEqual(sim_before.current_infection_prob(LOCKDOWN_START_MS - 1), INFECTION_PROB_PER_SEC)
+
+            sir_simulation.random.random = lambda: mid_roll
+            sim_before.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, 0)
+            self.assertIsNone(sim_before.check_zone_infection(0))
+            sim_before.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, INFECTION_CONTACT_MS)
+            self.assertEqual(sim_before.check_zone_infection(INFECTION_CONTACT_MS), 2)
+            self.assertEqual(sim_before.sir_state, SIRState.INFECTED)
+
+            # 2. At/after LOCKDOWN_START_MS, mid_roll fails (>= 0.01), while roll < 0.01 succeeds
+            sim_lockdown = SIRSimulation(initial_infected=False)
+            sim_lockdown.current_zone = Zone.RED
+            self.assertTrue(sim_lockdown.is_lockdown_active(LOCKDOWN_START_MS))
+            self.assertEqual(
+                sim_lockdown.current_infection_prob(LOCKDOWN_START_MS),
+                LOCKDOWN_INFECTION_PROB_PER_SEC,
+            )
+
+            t0 = LOCKDOWN_START_MS
+            sim_lockdown.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, t0)
+            self.assertIsNone(sim_lockdown.check_zone_infection(t0))
+
+            t_roll_1 = t0 + INFECTION_CONTACT_MS
+            sim_lockdown.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, t_roll_1)
+            self.assertIsNone(sim_lockdown.check_zone_infection(t_roll_1))
+            self.assertEqual(sim_lockdown.sir_state, SIRState.SUSCEPTIBLE)
+
+            sir_simulation.random.random = lambda: LOCKDOWN_INFECTION_PROB_PER_SEC / 2.0
+            t_roll_2 = t_roll_1 + INFECTION_CHECK_INTERVAL_MS
+            sim_lockdown.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, t_roll_2)
+            self.assertEqual(sim_lockdown.check_zone_infection(t_roll_2), 2)
+            self.assertEqual(sim_lockdown.sir_state, SIRState.INFECTED)
+        finally:
+            sir_simulation.random.random = orig_random
 
 
 if __name__ == "__main__":

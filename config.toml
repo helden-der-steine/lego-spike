@@ -27,6 +27,12 @@ infection_check_interval_ms = 1000
 infection_prob_per_sec = 0.05       # Probability per roll (0.0 .. 1.0)
 recovery_duration_ms = 120000       # Duration in 'I' before recovering to 'R' (immune)
 
+# Timed lockdown rules:
+# Once `now_ms >= lockdown_start_ms`, lockdown activates and lowers the per-roll
+# infection probability to `lockdown_infection_prob_per_sec` (movement is unchanged).
+lockdown_start_ms = 60000           # Elapsed time before lockdown activates
+lockdown_infection_prob_per_sec = 0.01  # Reduced infection probability per roll during lockdown (0.0 .. 1.0)
+
 # Telemetry & peer-tracking timeouts:
 # Periodic telemetry snapshot & BLE broadcast interval
 log_interval_ms = 5000
