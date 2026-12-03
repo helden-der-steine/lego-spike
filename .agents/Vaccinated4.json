@@ -1,0 +1,4962 @@
+[
+  {
+    "Time_Stamp": 0.2,
+    "ID": 1,
+    "Event": "Start",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 2,
+    "Event": "Start",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 3,
+    "Event": "Start",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 4,
+    "Event": "Start",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 5,
+    "Event": "Start",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 6,
+    "Event": "Start",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 7,
+    "Event": "Start",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 8,
+    "Event": "Start",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 9,
+    "Event": "Start",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 0.2,
+    "ID": 10,
+    "Event": "Start",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 5.7,
+    "ID": 9,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 6.5,
+    "ID": 5,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 10.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 15.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 20.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 25.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 27.8,
+    "ID": 3,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 30.9,
+    "ID": 10,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 33.3,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 34.5,
+    "ID": 6,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 35.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 36.4,
+    "ID": 8,
+    "Event": "Infection",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": 2,
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 40.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 41.4,
+    "ID": 9,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 41.5,
+    "ID": 1,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 42.7,
+    "ID": 5,
+    "Event": "Infection",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": 2,
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 45.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 48.8,
+    "ID": 5,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 50.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 55.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 60.9,
+    "ID": 5,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 62.2,
+    "ID": 7,
+    "Event": "Vaccination",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 65.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 65.4,
+    "ID": 3,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 65.5,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 67.4,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 68.0,
+    "ID": 9,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 68.2,
+    "ID": 10,
+    "Event": "Vaccination",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 69.7,
+    "ID": 2,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 70.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 70.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 70.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.0,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.0,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 75.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 75.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 75.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.0,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.1,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 80.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 80.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 80.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 83.0,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 85.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.1,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 85.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 85.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 85.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 86.8,
+    "ID": 10,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 90.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.1,
+    "ID": 4,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 90.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 90.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 90.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 93.6,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 95.0,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 95.0,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 95.1,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 95.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 95.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 95.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 95.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 95.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 95.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 99.1,
+    "ID": 3,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 100.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 100.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 102.0,
+    "ID": 9,
+    "Event": "Infection",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": 2,
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 105.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 105.9,
+    "ID": 9,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 109.2,
+    "ID": 6,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 109.9,
+    "ID": 1,
+    "Event": "Infection",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": 2,
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 110.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 110.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 110.8,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 113.4,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 115.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 115.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 115.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 115.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 115.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 115.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 115.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 115.7,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 115.8,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 117.7,
+    "ID": 6,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.1,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 120.2,
+    "ID": 2,
+    "Event": "Recovery",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 120.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 120.8,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 121.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 125.1,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 125.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 125.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 125.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 125.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 125.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 125.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 125.8,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 126.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 128.9,
+    "ID": 5,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 130.1,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 130.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 130.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 130.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 130.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 130.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 130.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 130.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 131.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 135.1,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 135.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 135.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 135.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 135.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 135.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 135.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 135.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 136.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 137.1,
+    "ID": 10,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 140.1,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 140.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 140.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 140.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 140.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 140.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 140.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 140.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 141.0,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 145.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 145.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 145.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 145.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 145.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 145.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 145.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 145.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 146.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 149.1,
+    "ID": 6,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 150.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 150.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 150.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 150.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 150.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 150.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 150.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 150.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 151.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 151.5,
+    "ID": 3,
+    "Event": "Vaccination",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 153.8,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 155.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 155.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 155.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 155.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 155.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 155.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 155.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 155.7,
+    "ID": 3,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 155.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 156.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 156.4,
+    "ID": 8,
+    "Event": "Recovery",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 160.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 160.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 160.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 160.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 160.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 160.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 160.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "S",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 160.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 161.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 162.7,
+    "ID": 5,
+    "Event": "Recovery",
+    "Zone": "Red",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 164.2,
+    "ID": 6,
+    "Event": "Vaccination",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 165.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 165.2,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 165.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 165.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 165.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 165.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 165.6,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 165.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 166.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 170.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 170.2,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 170.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 170.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 170.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 170.2,
+    "ID": 10,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 170.3,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 170.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 170.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 171.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 171.1,
+    "ID": 10,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 175.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 175.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 175.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 175.3,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 175.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 175.4,
+    "ID": 8,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 175.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 175.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 176.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 179.6,
+    "ID": 5,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 180.2,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 180.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 180.2,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 180.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 180.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 180.6,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 180.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 180.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 181.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 185.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 185.2,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 185.3,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 185.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 185.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 185.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 185.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 185.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 186.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 187.0,
+    "ID": 8,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 190.2,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 190.3,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 190.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 190.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 190.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 190.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 190.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 190.9,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 191.1,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 194.9,
+    "ID": 3,
+    "Event": "change_zone",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 195.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 195.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 195.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 195.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 195.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 195.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 195.9,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 196.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 196.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 200.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 200.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 200.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 200.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 200.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 200.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 200.9,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 201.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 201.1,
+    "ID": 9,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 201.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 202.6,
+    "ID": 9,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 205.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 205.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 205.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 205.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 205.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 205.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 205.9,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 206.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 206.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 210.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 210.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 210.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 210.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 210.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 210.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 210.9,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 211.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 211.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 215.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 215.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 215.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 215.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 215.4,
+    "ID": 3,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 215.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 215.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 216.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 216.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 216.4,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 220.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 220.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 220.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 220.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 220.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 220.7,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 221.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 221.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 221.4,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 222.0,
+    "ID": 9,
+    "Event": "Recovery",
+    "Zone": "Green",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 225.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Red",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 225.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 225.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 225.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 225.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 225.8,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 226.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "I",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 226.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 226.5,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 227.2,
+    "ID": 7,
+    "Event": "change_zone",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 228.5,
+    "ID": 5,
+    "Event": "change_zone",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 230.0,
+    "ID": 1,
+    "Event": "Recovery",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 230.3,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 230.3,
+    "ID": 8,
+    "Event": "Sample",
+    "Zone": "Yellow",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 230.3,
+    "ID": 9,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 230.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 230.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 230.8,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 231.0,
+    "ID": 1,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 231.2,
+    "ID": 2,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 231.5,
+    "ID": 3,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "A",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 235.3,
+    "ID": 10,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 235.4,
+    "ID": 7,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  },
+  {
+    "Time_Stamp": 235.7,
+    "ID": 5,
+    "Event": "Sample",
+    "Zone": "Blue",
+    "SIR_State": "R",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "No"
+  },
+  {
+    "Time_Stamp": 235.8,
+    "ID": 6,
+    "Event": "Sample",
+    "Zone": "Green",
+    "SIR_State": "V",
+    "Contact_ID": "\u2014",
+    "Agent_Type": "B",
+    "Vaccinated": "Yes"
+  }
+]
