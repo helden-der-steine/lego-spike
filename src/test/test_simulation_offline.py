@@ -540,7 +540,8 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertTrue(is_dataclass(cfg))
         self.assertEqual(cfg.simulation.scenario, Scenario.DEFAULT)
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
-        self.assertEqual(cfg.scenarios.deadly_illness.death_prob_per_sec, 0.005)
+        self.assertEqual(cfg.scenarios.deadly_illness.death_delay_ms, 45000)
+        self.assertEqual(cfg.scenarios.deadly_illness.death_prob_per_sec, 0.003)
         self.assertEqual(cfg.scenarios.lockdown.lockdown_start_ms, 60000)
         self.assertEqual(cfg.scenarios.re_infection.immunity_duration_ms, 60000)
         self.assertEqual(cfg.scenarios.re_infection.max_run_duration_ms, 300000)
@@ -567,6 +568,11 @@ class TestPybricksAgent(unittest.TestCase):
         bad_port["hardware"]["left_motor_port"] = "Z"
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_port)
+
+        bad_death_delay = deepcopy(raw_toml)
+        bad_death_delay["scenarios"]["deadly_illness"]["death_delay_ms"] = -1
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_death_delay)
 
         bad_death_prob = deepcopy(raw_toml)
         bad_death_prob["scenarios"]["deadly_illness"]["death_prob_per_sec"] = -0.1
@@ -858,10 +864,11 @@ class TestPybricksAgent(unittest.TestCase):
 
     def test_deadly_illness_scenario(self):
         import robot.sir_simulation as sir_simulation
-        from shared.sim_config import DEATH_CHECK_INTERVAL_MS, DEATH_PROB_PER_SEC
+        from shared.sim_config import DEATH_CHECK_INTERVAL_MS, DEATH_DELAY_MS, DEATH_PROB_PER_SEC
 
+        self.assertEqual(DEATH_DELAY_MS, 45000)
         self.assertEqual(DEATH_CHECK_INTERVAL_MS, 1000)
-        self.assertEqual(DEATH_PROB_PER_SEC, 0.005)
+        self.assertEqual(DEATH_PROB_PER_SEC, 0.003)
         self.assertEqual(SIRState.DEAD, "D")
         self.assertIsNotNone(ICON_D)
 
@@ -874,14 +881,18 @@ class TestPybricksAgent(unittest.TestCase):
             self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
 
             i_sim = SIRSimulation(initial_infected=True, scenario=Scenario.DEADLY_ILLNESS)
-            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS - 1))
+            # No death rolls before DEATH_DELAY_MS elapses
+            self.assertFalse(i_sim.check_death(DEATH_DELAY_MS - 1))
+            # Reaching DEATH_DELAY_MS arms the roll timer without rolling immediately
+            self.assertFalse(i_sim.check_death(DEATH_DELAY_MS))
+            self.assertFalse(i_sim.check_death(DEATH_DELAY_MS + DEATH_CHECK_INTERVAL_MS - 1))
 
             sir_simulation.random.random = lambda: 0.99
-            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS))
+            self.assertFalse(i_sim.check_death(DEATH_DELAY_MS + DEATH_CHECK_INTERVAL_MS))
             self.assertEqual(i_sim.sir_state, SIRState.INFECTED)
 
             sir_simulation.random.random = lambda: 0.0
-            self.assertTrue(i_sim.check_death(2 * DEATH_CHECK_INTERVAL_MS))
+            self.assertTrue(i_sim.check_death(DEATH_DELAY_MS + 2 * DEATH_CHECK_INTERVAL_MS))
             self.assertEqual(i_sim.sir_state, SIRState.DEAD)
             self.assertIsNone(i_sim.infected_since_ms)
 

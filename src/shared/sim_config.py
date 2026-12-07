@@ -41,6 +41,7 @@ RECOVERY_DURATION_MS = SIM_CONFIG.recovery_duration_ms
 
 # Scenario-specific parameters (only active when `ACTIVE_SCENARIO` matches)
 DEADLY_ILLNESS_CONFIG = SCENARIOS_CONFIG.deadly_illness
+DEATH_DELAY_MS = DEADLY_ILLNESS_CONFIG.death_delay_ms
 DEATH_CHECK_INTERVAL_MS = DEADLY_ILLNESS_CONFIG.death_check_interval_ms
 DEATH_PROB_PER_SEC = DEADLY_ILLNESS_CONFIG.death_prob_per_sec
 

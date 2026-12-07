@@ -122,6 +122,9 @@ def _validate_scenarios(raw_scenarios):
 
     return ScenariosConfig(
         deadly_illness=DeadlyIllnessConfig(
+            death_delay_ms=_require_int(
+                raw_deadly, "death_delay_ms", "scenarios.deadly_illness", min_val=0
+            ),
             death_check_interval_ms=_require_int(
                 raw_deadly, "death_check_interval_ms", "scenarios.deadly_illness", min_val=1
             ),

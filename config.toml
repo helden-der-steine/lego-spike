@@ -48,11 +48,13 @@ peer_state_timeout_ms = 15000
 # Scenario-Specific Parameters (only active when `[simulation].scenario` matches)
 # ==============================================================================
 [scenarios.deadly_illness]
-# While in 'I', the robot rolls `random() < death_prob_per_sec` once every
-# `death_check_interval_ms`. On death it transitions to 'D' (Deceased), stops
-# driving immediately, and continues broadcasting periodic 'D' telemetry.
+# After being Infected ('I') for `death_delay_ms`, the robot rolls
+# `random() < death_prob_per_sec` once every `death_check_interval_ms`. On death it
+# transitions to 'D' (Deceased), stops driving immediately, and continues
+# broadcasting periodic 'D' telemetry.
+death_delay_ms = 45000               # Grace period in 'I' before mortality rolls begin
 death_check_interval_ms = 1000       # Mortality roll interval while infected
-death_prob_per_sec = 0.0009           # Probability per roll (0.0 .. 1.0)
+death_prob_per_sec = 0.003           # Probability per roll (~20% CFR over remaining ~75s before 120s recovery)
 
 [scenarios.lockdown]
 # Once `now_ms >= lockdown_start_ms`, lockdown activates and lowers the per-roll
