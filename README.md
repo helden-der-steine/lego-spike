@@ -48,12 +48,14 @@ Per-robot parameters (`agent_type`, `initial_infected`, `vaccinated`), SIR rules
 - `initial_infected`: `true` starts as `"I"` (Red), `false` starts as `"S"` (Blue).
 - `vaccinated`: `false` (or `true`, formatted as `"No"` / `"Yes"` in logs).
 
-## 4. Deploy Scripts to All Robots (`deploy_script.ps1`)
+## 4. Deploy Scripts to All Robots (`deploy.ps1` / `deploy.sh`)
 
-To upload and start `src/run_robot.py` on the robots, make sure the hubs are **turned on** and **not connected to the browser**, then simply run [deploy_script.ps1](deploy_script.ps1) in PowerShell:
+To upload and start `src/run_robot.py` on the robots in parallel, make sure the hubs are **turned on** and **not connected to the browser**, then run [deploy.ps1](deploy.ps1) (PowerShell) or [deploy.sh](deploy.sh) (Bash). Pass `-Sequential` (PowerShell) or `--sequential` (Bash) to deploy one hub at a time:
 
 ```powershell
-.\deploy_script.ps1
+.\deploy.ps1
+# or sequential deployment:
+.\deploy.ps1 -Sequential
 ```
 
 What it does:
@@ -66,10 +68,10 @@ What it does:
 
 ```powershell
 # Deploy only to specific robot IDs (e.g., 1, 2, 3)
-.\deploy_script.ps1 -RobotIds 1,2,3
+.\deploy.ps1 -RobotIds 1,2,3
 
 # Deploy a different script or custom hub name prefix
-.\deploy_script.ps1 -ScriptPath src\run_color_sensor_logger.py -RobotIds 1 -HubNamePrefix "Held-"
+.\deploy.ps1 -ScriptPath src\run_color_sensor_logger.py -RobotIds 1 -HubNamePrefix "Held-"
 ```
 
 Once deployed, each robot displays its centered SIR icon (`S`, `I`, `R`, or `V`), sets its status light to **Orange**, broadcasts `"STANDBY"` on its own channel (`ROBOT_ID`), and listens on **BLE Channel `0`**.
@@ -112,7 +114,7 @@ Runs are automatically saved to `logs/run_XX_YYYYMMDD_HHMMSS.json` on `STOP`, wh
 - **Repository Structure**:
   - [config.toml](config.toml) — Central experiment, robot roster, navigation, hardware, and host configuration.
   - [pyproject.toml](pyproject.toml) — `uv` project configuration and Python dependencies.
-  - [deploy_script.ps1](deploy_script.ps1) — Syncs `config.toml` and deploys hub scripts via BLE to `Held-1`..`Held-10`.
+  - [deploy.ps1](deploy.ps1) / [deploy.sh](deploy.sh) — Syncs `config.toml` and deploys hub scripts via BLE to `Held-1`..`Held-10` (parallel by default; `-Sequential` / `--sequential` for one hub at a time).
   - [venv.ps1](venv.ps1) — Creates/syncs `.venv` via `uv` (installs `src/` packages in editable mode via `pyproject.toml`).
   - `src/` — All Python source code:
     - [src/run_robot.py](src/run_robot.py) — Pybricks hub entrypoint (runs `robot/controller.py` so `pybricksdev` bundles `robot/` and `shared/`).

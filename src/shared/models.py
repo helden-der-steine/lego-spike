@@ -3,13 +3,14 @@ Shared dataclass models for configuration, telemetry, and peer state.
 """
 
 from shared._compat import dataclass
-from shared.enums import AgentType, EventName, PortLetter, SIRState, VaccinatedStatus, Zone
+from shared.enums import AgentType, EventName, PortLetter, SIRState, Scenario, VaccinatedStatus, Zone
 
 NO_CONTACT_ID = "—"
 
 
 @dataclass(frozen=True)
 class SimulationConfig:
+    scenario: Scenario = Scenario.DEFAULT
     enable_movement: bool = True
     max_robots: int = 10
     infection_contact_ms: int = 30000
@@ -19,6 +20,42 @@ class SimulationConfig:
     log_interval_ms: int = 5000
     peer_contact_timeout_ms: int = 2500
     peer_state_timeout_ms: int = 15000
+
+
+@dataclass(frozen=True)
+class DeadlyIllnessConfig:
+    death_check_interval_ms: int = 1000
+    death_prob_per_sec: float = 0.005
+
+
+@dataclass(frozen=True)
+class LockdownConfig:
+    lockdown_start_ms: int = 60000
+    lockdown_infection_prob_per_sec: float = 0.01
+
+
+@dataclass(frozen=True)
+class ReInfectionConfig:
+    immunity_duration_ms: int = 60000
+    max_run_duration_ms: int = 300000
+
+
+@dataclass(frozen=True)
+class VaccinationConfig:
+    vaccination_start_ms: int = 60000
+    vaccination_zone: Zone = Zone.GREEN
+    vaccination_dwell_ms: int = 30000
+    vaccination_check_interval_ms: int = 1000
+    vaccination_prob_per_sec: float = 0.05
+    allow_infected_vaccination: bool = False
+
+
+@dataclass(frozen=True)
+class ScenariosConfig:
+    deadly_illness: DeadlyIllnessConfig = DeadlyIllnessConfig()
+    lockdown: LockdownConfig = LockdownConfig()
+    re_infection: ReInfectionConfig = ReInfectionConfig()
+    vaccination: VaccinationConfig = VaccinationConfig()
 
 
 @dataclass(frozen=True)
@@ -44,6 +81,8 @@ class SpeakerConfig:
     start_duration_ms: int = 200
     infection_freq_hz: int = 600
     recovery_freq_hz: int = 800
+    death_freq_hz: int = 300
+    vaccination_freq_hz: int = 1200
     event_duration_ms: int = 150
     stop_freq_hz: int = 400
     stop_duration_ms: int = 300
@@ -104,6 +143,7 @@ class HardwareConfig:
 class HostConfig:
     inactivity_timeout_ms: int = 15000
     no_infected_end_ms: int = 5000
+    max_run_duration_ms: int = 0
     broadcast_duration_ms: int = 3000
     poll_interval_ms: int = 500
     post_stop_flush_ms: int = 500
@@ -124,6 +164,7 @@ class RobotConfig:
 @dataclass(frozen=True)
 class AppConfig:
     simulation: SimulationConfig = SimulationConfig()
+    scenarios: ScenariosConfig = ScenariosConfig()
     navigation: NavigationConfig = NavigationConfig()
     hardware: HardwareConfig = HardwareConfig()
     host: HostConfig = HostConfig()

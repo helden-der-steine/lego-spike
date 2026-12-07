@@ -13,6 +13,7 @@ from pybricks.parameters import Color
 from pybricks.tools import StopWatch, wait
 
 from robot.hardware import (
+    BEEP_DEATH_FREQ_HZ,
     BEEP_EVENT_DURATION_MS,
     BEEP_INFECTION_FREQ_HZ,
     BEEP_RECOVERY_FREQ_HZ,
@@ -20,6 +21,7 @@ from robot.hardware import (
     BEEP_START_FREQ_HZ,
     BEEP_STOP_DURATION_MS,
     BEEP_STOP_FREQ_HZ,
+    BEEP_VACCINATION_FREQ_HZ,
     detect_zone,
     get_hub_name,
     init_color_sensor,
@@ -30,7 +32,7 @@ from robot.hardware import (
 )
 from robot.navigation import ZoneNavigator
 from robot.sir_simulation import SIRSimulation
-from shared.enums import ControlCommand, EventName
+from shared.enums import ControlCommand, EventName, SIRState, VaccinatedStatus
 from shared.models import NO_CONTACT_ID
 from shared.protocol import (
     CMD_START_STR,
@@ -42,6 +44,7 @@ from shared.protocol import (
     event_code_from_name,
 )
 from shared.sim_config import (
+    ACTIVE_SCENARIO,
     ENABLE_MOVEMENT,
     LOG_DUMP_END_MARKER,
     LOG_DUMP_START_MARKER,
@@ -60,6 +63,7 @@ CSV_HEADER = "Time_Stamp,ID,Event,Zone,SIR_State,Contact_ID,Agent_Type,Vaccinate
 _probe_hub = PrimeHub()
 HUB_NAME = get_hub_name(_probe_hub)
 ROBOT_ID, AGENT_TYPE, INITIAL_INFECTED = config_from_hub_name(HUB_NAME)
+INITIAL_VACCINATED = get_robot_stats(ROBOT_ID).vaccinated
 VACCINATED = get_robot_stats(ROBOT_ID).vaccinated_label()
 BROADCAST_CHANNEL = ROBOT_ID
 del _probe_hub
@@ -72,7 +76,11 @@ OBSERVE_CHANNELS = [CONTROL_CHANNEL] + PEER_CHANNELS
 hub = PrimeHub(broadcast_channel=BROADCAST_CHANNEL, observe_channels=OBSERVE_CHANNELS)  # type: ignore[call-arg]
 ble = hub.ble  # type: ignore[attr-defined]
 stopwatch = StopWatch()
-sim = SIRSimulation(initial_infected=INITIAL_INFECTED)
+sim = SIRSimulation(
+    initial_infected=INITIAL_INFECTED,
+    initial_vaccinated=INITIAL_VACCINATED,
+    scenario=ACTIVE_SCENARIO,
+)
 log_entries = []
 seq_num = 0
 _observe_error_logged = False
@@ -82,10 +90,18 @@ color_sensor = init_color_sensor()
 distance_sensor = init_distance_sensor()
 
 
+def _current_vaccinated_label():
+    """Returns 'Yes' if configured or dynamically vaccinated, else 'No'."""
+    if VACCINATED == VaccinatedStatus.YES or sim.sir_state == SIRState.VACCINATED:
+        return VaccinatedStatus.YES
+    return VaccinatedStatus.NO
+
+
 def log_sample(event_name=EventName.SAMPLE, contact_id=NO_CONTACT_ID):
     """Records a telemetry row locally and broadcasts it on channel ROBOT_ID."""
     global seq_num
     elapsed_s = round(stopwatch.time() / 1000.0, 1)
+    vaccinated_label = _current_vaccinated_label()
     entry = build_telemetry_entry(
         timestamp_s=elapsed_s,
         robot_id=ROBOT_ID,
@@ -93,7 +109,7 @@ def log_sample(event_name=EventName.SAMPLE, contact_id=NO_CONTACT_ID):
         zone=sim.current_zone,
         sir_state=sim.sir_state,
         agent_type=AGENT_TYPE,
-        vaccinated=VACCINATED,
+        vaccinated=vaccinated_label,
         contact_id=contact_id,
     )
     log_entries.append(entry)
@@ -107,7 +123,7 @@ def log_sample(event_name=EventName.SAMPLE, contact_id=NO_CONTACT_ID):
         sim.sir_state,
         contact_id,
         AGENT_TYPE,
-        VACCINATED,
+        vaccinated_label,
     ))
 
     event_code = event_code_from_name(event_name)
@@ -185,7 +201,7 @@ def wait_for_start():
         pass
 
     print(
-        f"\n[ROBOT {ROBOT_ID}] Standby (listening on BLE Channel {CONTROL_CHANNEL}, broadcasting on Channel {BROADCAST_CHANNEL})..."
+        f"\n[ROBOT {ROBOT_ID}] Standby | Scenario: {ACTIVE_SCENARIO} (listening on BLE Channel {CONTROL_CHANNEL}, broadcasting on Channel {BROADCAST_CHANNEL})..."
     )
 
     while True:
@@ -254,18 +270,20 @@ def main():
         now_ms = stopwatch.time()
 
         # 0. Zone detection, directional transitions, and obstacle/edge avoidance
+        is_alive = sim.sir_state != SIRState.DEAD
         detected = detect_zone(color_sensor)
-        distance_mm = read_distance_mm(distance_sensor)
+        distance_mm = read_distance_mm(distance_sensor) if is_alive else None
         new_zone = navigator.step(
             now_ms,
             sim.current_zone,
             detected,
-            movement_enabled=ENABLE_MOVEMENT,
+            movement_enabled=(ENABLE_MOVEMENT and is_alive),
             distance_mm=distance_mm,
         )
         if new_zone is not None:
             sim.current_zone = new_zone
             sim.clear_peer_contact()
+            sim.clear_vaccination_timer()
             log_sample(EventName.CHANGE_ZONE)
             last_event_ms = now_ms
 
@@ -278,14 +296,31 @@ def main():
             log_sample(EventName.INFECTION, contact_id=contact_id)
             last_event_ms = now_ms
 
-        # 2. Recovery check
+        # 2. Recovery & SIRS immunity-waning checks
         if sim.check_recovery(now_ms):
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_RECOVERY_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.RECOVERY)
             last_event_ms = now_ms
+        elif sim.check_immunity_loss(now_ms):
+            show_state(hub, sim.sir_state)
 
-        # 3. Periodic telemetry snapshot (defer briefly after an event so host BLE catches it)
+        # 3. Scenario-specific checks (each no-ops unless its scenario is active)
+        if sim.check_death(now_ms):
+            if drive_base:
+                drive_base.stop()
+            show_state(hub, sim.sir_state)
+            hub.speaker.beep(frequency=BEEP_DEATH_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
+            log_sample(EventName.DEATH)
+            last_event_ms = now_ms
+
+        if sim.check_vaccination(now_ms):
+            show_state(hub, sim.sir_state)
+            hub.speaker.beep(frequency=BEEP_VACCINATION_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
+            log_sample(EventName.VACCINATION)
+            last_event_ms = now_ms
+
+        # 4. Periodic telemetry snapshot (defer briefly after an event so host BLE catches it)
         if now_ms - last_log_ms >= LOG_INTERVAL_MS and now_ms - last_event_ms >= EVENT_BROADCAST_HOLD_MS:
             log_sample(EventName.SAMPLE)
             last_log_ms = now_ms

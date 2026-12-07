@@ -1,7 +1,7 @@
 """
 Diagnostic utility for inspecting live ColorSensor HSV and reflection readings over arena zones.
 
-Deploy to a hub with: .\\deploy_script.ps1 -ScriptPath src\\run_color_sensor_logger.py -RobotIds 1
+Deploy to a hub with: .\\deploy.ps1 -ScriptPath src\\run_color_sensor_logger.py -RobotIds 1
 """
 
 from pybricks.hubs import PrimeHub

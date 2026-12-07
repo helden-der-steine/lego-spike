@@ -19,21 +19,61 @@ except ImportError as exc:
     print(f"[INFO] Live config.toml import unavailable ({exc}); using pre-synced shared.generated_config.")
     from shared.generated_config import CONFIG
 
+from shared.enums import Scenario
+
 SIM_CONFIG = CONFIG.simulation
+SCENARIOS_CONFIG = CONFIG.scenarios
 NAV_CONFIG = CONFIG.navigation
 HW_CONFIG = CONFIG.hardware
 HOST_CONFIG = CONFIG.host
 
+ACTIVE_SCENARIO = SIM_CONFIG.scenario
 ENABLE_MOVEMENT = SIM_CONFIG.enable_movement
 MAX_ROBOTS = SIM_CONFIG.max_robots
 DEFAULT_ROBOT_STATS = CONFIG.default_robot
 ROBOT_STATS = [None] + [CONFIG.robot_for(rid) for rid in range(1, MAX_ROBOTS + 1)]
 
-# SIR simulation timing & probability parameters
+# Base SIR simulation timing & probability parameters
 INFECTION_CONTACT_MS = SIM_CONFIG.infection_contact_ms
 INFECTION_CHECK_INTERVAL_MS = SIM_CONFIG.infection_check_interval_ms
 INFECTION_PROB_PER_SEC = SIM_CONFIG.infection_prob_per_sec
 RECOVERY_DURATION_MS = SIM_CONFIG.recovery_duration_ms
+
+# Scenario-specific parameters (only active when `ACTIVE_SCENARIO` matches)
+DEADLY_ILLNESS_CONFIG = SCENARIOS_CONFIG.deadly_illness
+DEATH_CHECK_INTERVAL_MS = DEADLY_ILLNESS_CONFIG.death_check_interval_ms
+DEATH_PROB_PER_SEC = DEADLY_ILLNESS_CONFIG.death_prob_per_sec
+
+LOCKDOWN_CONFIG = SCENARIOS_CONFIG.lockdown
+LOCKDOWN_START_MS = LOCKDOWN_CONFIG.lockdown_start_ms
+LOCKDOWN_INFECTION_PROB_PER_SEC = LOCKDOWN_CONFIG.lockdown_infection_prob_per_sec
+
+RE_INFECTION_CONFIG = SCENARIOS_CONFIG.re_infection
+IMMUNITY_DURATION_MS = RE_INFECTION_CONFIG.immunity_duration_ms
+RE_INFECTION_MAX_RUN_DURATION_MS = RE_INFECTION_CONFIG.max_run_duration_ms
+
+VACCINATION_CONFIG = SCENARIOS_CONFIG.vaccination
+VACCINATION_START_MS = VACCINATION_CONFIG.vaccination_start_ms
+VACCINATION_ZONE = VACCINATION_CONFIG.vaccination_zone
+VACCINATION_DWELL_MS = VACCINATION_CONFIG.vaccination_dwell_ms
+VACCINATION_CHECK_INTERVAL_MS = VACCINATION_CONFIG.vaccination_check_interval_ms
+VACCINATION_PROB_PER_SEC = VACCINATION_CONFIG.vaccination_prob_per_sec
+ALLOW_INFECTED_VACCINATION = VACCINATION_CONFIG.allow_infected_vaccination
+
+
+def effective_max_run_duration_ms(scenario=None):
+    """
+    Returns the active host max run duration in ms (0 = disabled).
+    In `re_infection`, uses `[scenarios.re_infection].max_run_duration_ms` (falling back
+    to `[host].max_run_duration_ms` if 0). Other scenarios use `[host].max_run_duration_ms`.
+    """
+    active = ACTIVE_SCENARIO if scenario is None else scenario
+    if active == Scenario.RE_INFECTION and RE_INFECTION_MAX_RUN_DURATION_MS > 0:
+        return RE_INFECTION_MAX_RUN_DURATION_MS
+    return HOST_CONFIG.max_run_duration_ms
+
+
+EFFECTIVE_MAX_RUN_DURATION_MS = effective_max_run_duration_ms()
 
 # Telemetry & peer-tracking timeouts
 LOG_INTERVAL_MS = SIM_CONFIG.log_interval_ms

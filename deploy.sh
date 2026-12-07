@@ -15,6 +15,7 @@ RESET='\033[0m'
 SCRIPT_PATH="src/run_robot.py"
 ROBOT_IDS=($(seq 1 10))
 HUB_NAME_PREFIX="Held-"
+SEQUENTIAL=false
 
 # Usage display
 usage() {
@@ -25,6 +26,7 @@ Options:
     -s, --script-path <path>       Script path to deploy (default: src/run_robot.py)
     -r, --robot-ids <ids>          Comma-separated list or range of robot IDs (default: 1..10, e.g. "1,2,3" or "1 2 3")
     -p, --hub-name-prefix <prefix> Hub name prefix (default: Held-)
+        --sequential               Deploy to hubs one at a time instead of in parallel
     -h, --help                     Show this help message
 EOF
     exit 0
@@ -58,6 +60,10 @@ while [[ $# -gt 0 ]]; do
         -p|--hub-name-prefix|-HubNamePrefix)
             HUB_NAME_PREFIX="$2"
             shift 2
+            ;;
+        --sequential|-Sequential)
+            SEQUENTIAL=true
+            shift
             ;;
         -h|--help)
             usage
@@ -117,69 +123,95 @@ if ! (cd "$SCRIPT_DIR" && "$VENV_PYTHON" -m host.config_sync); then
     exit 1
 fi
 
+ACTIVE_SCENARIO="$(cd "$SCRIPT_DIR" && "$VENV_PYTHON" -m host.config_sync --print-scenario)"
+DEPLOY_MODE="Parallel"
+if [[ "$SEQUENTIAL" == true ]]; then
+    DEPLOY_MODE="Sequential"
+fi
+
 TOTAL_ROBOTS=${#ROBOT_IDS[@]}
 
 echo -e "\n${CYAN}=====================================================${RESET}"
-echo -e "${CYAN} Deploying '${SCRIPT_PATH}' to ${TOTAL_ROBOTS} Pybricks Hubs (Parallel)${RESET}"
+echo -e "${CYAN} Deploying '${SCRIPT_PATH}' to ${TOTAL_ROBOTS} Pybricks Hubs (${DEPLOY_MODE})${RESET}"
+echo -e "${YELLOW} Active Scenario : ${ACTIVE_SCENARIO}${RESET}"
 echo -e "${CYAN}=====================================================${RESET}"
 
 SUCCESS=()
 FAILED=()
 
-TMP_DIR="$(mktemp -d)"
-PIDS=()
-LOG_FILES=()
+if [[ "$SEQUENTIAL" == true ]]; then
+    index=0
+    for id in "${ROBOT_IDS[@]}"; do
+        index=$((index + 1))
+        hub_name="${HUB_NAME_PREFIX}${id}"
+        echo -e "\n${CYAN}[${index}/${TOTAL_ROBOTS}] Connecting to '${hub_name}' over BLE...${RESET}"
 
-cleanup() {
-    for pid in "${PIDS[@]:-}"; do
-        if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-            kill "$pid" 2>/dev/null || true
+        # --no-wait uploads the script to the hub, starts it (entering Standby mode),
+        # and immediately disconnects so we can move on to the next robot.
+        if "$PYBRICKSDEV_EXE" run ble --name "$hub_name" --no-wait "$SCRIPT_PATH"; then
+            echo -e "${GREEN}  [OK] '${hub_name}' updated and running in Standby!${RESET}"
+            SUCCESS+=("$hub_name")
+        else
+            echo -e "${RED}  [FAIL] Could not deploy to '${hub_name}' (is the hub turned on and not connected to the browser?)${RESET}"
+            FAILED+=("$hub_name")
         fi
     done
-    if [[ -n "${TMP_DIR:-}" && -d "$TMP_DIR" ]]; then
-        rm -rf "$TMP_DIR"
-    fi
-}
-trap cleanup EXIT
+else
+    TMP_DIR="$(mktemp -d)"
+    PIDS=()
+    LOG_FILES=()
 
-echo -e "\n${CYAN}Starting parallel BLE deployments for ${TOTAL_ROBOTS} hubs...${RESET}"
+    cleanup() {
+        for pid in "${PIDS[@]:-}"; do
+            if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+                kill "$pid" 2>/dev/null || true
+            fi
+        done
+        if [[ -n "${TMP_DIR:-}" && -d "$TMP_DIR" ]]; then
+            rm -rf "$TMP_DIR"
+        fi
+    }
+    trap cleanup EXIT
 
-for i in "${!ROBOT_IDS[@]}"; do
-    id="${ROBOT_IDS[$i]}"
-    hub_name="${HUB_NAME_PREFIX}${id}"
-    log_file="${TMP_DIR}/robot_${i}_${id}.log"
-    LOG_FILES+=("$log_file")
+    echo -e "\n${CYAN}Starting parallel BLE deployments for ${TOTAL_ROBOTS} hubs...${RESET}"
 
-    # --no-wait uploads the script to the hub, starts it (entering Standby mode),
-    # and immediately disconnects so all hubs can be deployed concurrently.
-    "$PYBRICKSDEV_EXE" run ble --name "$hub_name" --no-wait "$SCRIPT_PATH" >"$log_file" 2>&1 &
-    PIDS+=("$!")
-done
+    for i in "${!ROBOT_IDS[@]}"; do
+        id="${ROBOT_IDS[$i]}"
+        hub_name="${HUB_NAME_PREFIX}${id}"
+        log_file="${TMP_DIR}/robot_${i}_${id}.log"
+        LOG_FILES+=("$log_file")
 
-for i in "${!ROBOT_IDS[@]}"; do
-    id="${ROBOT_IDS[$i]}"
-    hub_name="${HUB_NAME_PREFIX}${id}"
-    pid="${PIDS[$i]}"
-    log_file="${LOG_FILES[$i]}"
+        # --no-wait uploads the script to the hub, starts it (entering Standby mode),
+        # and immediately disconnects so all hubs can be deployed concurrently.
+        "$PYBRICKSDEV_EXE" run ble --name "$hub_name" --no-wait "$SCRIPT_PATH" >"$log_file" 2>&1 &
+        PIDS+=("$!")
+    done
 
-    exit_code=0
-    wait "$pid" || exit_code=$?
+    for i in "${!ROBOT_IDS[@]}"; do
+        id="${ROBOT_IDS[$i]}"
+        hub_name="${HUB_NAME_PREFIX}${id}"
+        pid="${PIDS[$i]}"
+        log_file="${LOG_FILES[$i]}"
 
-    echo -e "\n${CYAN}[${id}/${TOTAL_ROBOTS}] Connecting to '${hub_name}' over BLE...${RESET}"
-    if [[ -s "$log_file" ]]; then
-        cat "$log_file"
-    fi
+        exit_code=0
+        wait "$pid" || exit_code=$?
 
-    if [[ $exit_code -eq 0 ]]; then
-        echo -e "${GREEN}  [OK] '${hub_name}' updated and running in Standby!${RESET}"
-        SUCCESS+=("$hub_name")
-    else
-        echo -e "${RED}  [FAIL] Could not deploy to '${hub_name}' (is the hub turned on and not connected to the browser?)${RESET}"
-        FAILED+=("$hub_name")
-    fi
-done
+        echo -e "\n${CYAN}[${id}/${TOTAL_ROBOTS}] Connecting to '${hub_name}' over BLE...${RESET}"
+        if [[ -s "$log_file" ]]; then
+            cat "$log_file"
+        fi
 
-PIDS=()
+        if [[ $exit_code -eq 0 ]]; then
+            echo -e "${GREEN}  [OK] '${hub_name}' updated and running in Standby!${RESET}"
+            SUCCESS+=("$hub_name")
+        else
+            echo -e "${RED}  [FAIL] Could not deploy to '${hub_name}' (is the hub turned on and not connected to the browser?)${RESET}"
+            FAILED+=("$hub_name")
+        fi
+    done
+
+    PIDS=()
+fi
 
 # Format join helper
 join_by() {
@@ -199,11 +231,15 @@ fi
 if [[ ${#FAILED[@]} -gt 0 ]]; then
     echo -e "${RED}Failed    (${#FAILED[@]}): $(join_by ', ' "${FAILED[@]}")${RESET}"
     echo -e "\n${YELLOW}Tip: To retry only failed robots, run:${RESET}"
-    
+
     retry_ids=()
     for f in "${FAILED[@]}"; do
         retry_ids+=("${f#"${HUB_NAME_PREFIX}"}")
     done
     retry_str=$(join_by ',' "${retry_ids[@]}")
-    echo -e "${YELLOW}  ./deploy_script.sh --robot-ids $retry_str${RESET}"
+    if [[ "$SEQUENTIAL" == true ]]; then
+        echo -e "${YELLOW}  ./deploy.sh --sequential --robot-ids $retry_str${RESET}"
+    else
+        echo -e "${YELLOW}  ./deploy.sh --robot-ids $retry_str${RESET}"
+    fi
 fi

@@ -37,13 +37,24 @@ class Zone(StrEnum):
     UNKNOWN = "0"
 
 
+class Scenario(StrEnum):
+    """Selectable simulation scenario loaded onto robots and host."""
+
+    DEFAULT = "default"
+    DEADLY_ILLNESS = "deadly_illness"
+    LOCKDOWN = "lockdown"
+    RE_INFECTION = "re_infection"
+    VACCINATION = "vaccination"
+
+
 class SIRState(StrEnum):
-    """Epidemiological SIR states."""
+    """Epidemiological SIR/SIRD/SIRV states."""
 
     SUSCEPTIBLE = "S"
     INFECTED = "I"
     RECOVERED = "R"
-    VACCINATED = "V"  # Defined for state support; no vaccination behavior yet
+    VACCINATED = "V"
+    DEAD = "D"
     UNKNOWN = "?"
 
 
@@ -69,6 +80,8 @@ class EventName(StrEnum):
     CHANGE_ZONE = "change_zone"
     INFECTION = "Infection"
     RECOVERY = "Recovery"
+    DEATH = "Death"
+    VACCINATION = "Vaccination"
 
 
 class EventCode(StrEnum):
@@ -79,6 +92,8 @@ class EventCode(StrEnum):
     CHANGE_ZONE = "Z"
     INFECTION = "I"
     RECOVERY = "R"
+    DEATH = "D"
+    VACCINATION = "V"
 
 
 class NavState(StrEnum):

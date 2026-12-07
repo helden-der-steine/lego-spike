@@ -26,7 +26,7 @@ from bleak import BleakScanner
 
 from host.ble_broadcaster import ChannelZeroBroadcaster, DEFAULT_BROADCAST_DURATION_S
 from host.ble_codec import decode_pybricks_payload
-from shared.enums import ControlCommand, EventCode, EventName, SIRState
+from shared.enums import ControlCommand, EventCode, EventName, SIRState, Scenario, VaccinatedStatus
 from shared.models import NO_CONTACT_ID, TelemetryEntry
 from shared.protocol import (
     CONTROL_CHANNEL,
@@ -36,10 +36,17 @@ from shared.protocol import (
     build_telemetry_entry,
     event_name_from_code,
 )
-from shared.sim_config import HOST_CONFIG, MAX_ROBOTS, get_robot_stats
+from shared.sim_config import (
+    ACTIVE_SCENARIO,
+    EFFECTIVE_MAX_RUN_DURATION_MS,
+    HOST_CONFIG,
+    MAX_ROBOTS,
+    get_robot_stats,
+)
 
 INACTIVITY_TIMEOUT_SECONDS = HOST_CONFIG.inactivity_timeout_ms / 1000.0
 NO_INFECTED_END_SECONDS = HOST_CONFIG.no_infected_end_ms / 1000.0
+MAX_RUN_DURATION_SECONDS = EFFECTIVE_MAX_RUN_DURATION_MS / 1000.0
 POLL_INTERVAL_SECONDS = HOST_CONFIG.poll_interval_ms / 1000.0
 POST_STOP_FLUSH_SECONDS = HOST_CONFIG.post_stop_flush_ms / 1000.0
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -74,10 +81,14 @@ class CentralHub:
     def __init__(
         self,
         timeout_s: float = INACTIVITY_TIMEOUT_SECONDS,
+        max_duration_s: float = MAX_RUN_DURATION_SECONDS,
         output_dir: str | Path = OUTPUT_DIR,
         observe_channels=ROBOT_CHANNELS,
+        scenario: Scenario = ACTIVE_SCENARIO,
     ):
         self.timeout_s = timeout_s
+        self.max_duration_s = max_duration_s
+        self.scenario = scenario
         self.output_dir = Path(output_dir)
         self.observe_channels = set(observe_channels)
         self.broadcaster = ChannelZeroBroadcaster(CONTROL_CHANNEL)
@@ -90,6 +101,8 @@ class CentralHub:
         self.ever_saw_infected = False
         self.no_infected_since: float | None = None
         self.last_packet_time: float | None = None
+        self.run_started_at: float | None = None
+        self.max_robot_timestamp_s: float = 0.0
         self.run_started = False
         self.run_number = 1
         self._running = True
@@ -105,7 +118,27 @@ class CentralHub:
         self.ever_saw_infected = False
         self.no_infected_since = None
         self.last_packet_time = None
+        self.run_started_at = None
+        self.max_robot_timestamp_s = 0.0
         self.run_started = False
+
+    def is_max_duration_reached(
+        self, now: float | None = None, max_duration_s: float | None = None
+    ) -> bool:
+        """
+        Returns True once the active run has reached `max_duration_s` seconds
+        (by host wall-clock elapsed time or observed robot timestamp).
+        Disabled when `max_duration_s <= 0`.
+        """
+        limit_s = self.max_duration_s if max_duration_s is None else max_duration_s
+        if not self.run_started or limit_s <= 0:
+            return False
+        if self.max_robot_timestamp_s >= limit_s:
+            return True
+        if self.run_started_at is None:
+            return False
+        current_time = time.time() if now is None else now
+        return (current_time - self.run_started_at) >= limit_s
 
     def is_simulation_finished(
         self, now: float | None = None, confirm_s: float = NO_INFECTED_END_SECONDS
@@ -144,6 +177,10 @@ class CentralHub:
             self.ever_saw_infected = True
             self.no_infected_since = None
         self.last_packet_time = time.time()
+        if self.run_started_at is None:
+            self.run_started_at = self.last_packet_time
+        if entry.time_stamp > self.max_robot_timestamp_s:
+            self.max_robot_timestamp_s = entry.time_stamp
         self.run_started = True
 
         time_str = datetime.now().strftime(TIMESTAMP_LOG_FMT)
@@ -203,6 +240,11 @@ class CentralHub:
             )
 
             stats = get_robot_stats(robot_id)
+            vaccinated_label = (
+                VaccinatedStatus.YES
+                if sir_state == SIRState.VACCINATED or event_name == EventName.VACCINATION
+                else stats.vaccinated_label()
+            )
             entry = build_telemetry_entry(
                 timestamp_s=elapsed_s,
                 robot_id=robot_id,
@@ -210,7 +252,7 @@ class CentralHub:
                 zone=zone,
                 sir_state=sir_state,
                 agent_type=stats.agent_type,
-                vaccinated=stats.vaccinated_label(),
+                vaccinated=vaccinated_label,
                 contact_id=contact_id,
             )
             self.record_entry(entry, seq_num=seq_num)
@@ -219,7 +261,10 @@ class CentralHub:
         """Broadcasts START command on BLE Channel 0 to all robots."""
         async with self._control_lock:
             print(f"\n{DIVIDER_LINE}")
-            print(f"🚀 BROADCASTING 'START' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS...")
+            print(
+                f"🚀 BROADCASTING 'START' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS "
+                f"(scenario: {self.scenario})..."
+            )
             print(DIVIDER_LINE)
 
             self.robot_states.clear()
@@ -227,7 +272,10 @@ class CentralHub:
             self.ever_saw_infected = False
             self.no_infected_since = None
             self.run_started = True
-            self.last_packet_time = time.time()
+            now_s = time.time()
+            self.run_started_at = now_s
+            self.max_robot_timestamp_s = 0.0
+            self.last_packet_time = now_s
 
             ok = await self.broadcaster.broadcast_command(
                 ControlCommand.START, duration_s=DEFAULT_BROADCAST_DURATION_S
@@ -318,12 +366,14 @@ class CentralHub:
         return filepath
 
 
-def print_help() -> None:
+def print_help(scenario: Scenario = ACTIVE_SCENARIO, max_duration_s: float = MAX_RUN_DURATION_SECONDS) -> None:
     """Prints the interactive Central Hub command menu."""
+    max_dur_str = f"{int(max_duration_s)}s (auto-stops & saves)" if max_duration_s > 0 else "Disabled"
     print(
         f"""
 ================================================================
   KIT SYDSEN - LEGO SPIKE Digital Twin Central Hub (Broadcast)
+  • Active Scenario  : {scenario}
   • Outgoing Control : BLE Channel {CONTROL_CHANNEL} (All robots observe Ch {CONTROL_CHANNEL})
   • Incoming Logs    : BLE Channels 1..{MAX_ROBOTS} (1 channel per robot)
   • Connections      : NONE (100% Connectionless BLE Broadcast)
@@ -335,6 +385,7 @@ def print_help() -> None:
   [help]       : Show this menu
   [exit]       : Quit program
   Auto-Save    : Automatically saves run after {int(INACTIVITY_TIMEOUT_SECONDS)}s without logs (or when 0 infected)
+  Max Duration : {max_dur_str}
 ================================================================
 """
     )
@@ -343,6 +394,7 @@ def print_help() -> None:
 def print_status(hub: CentralHub) -> None:
     """Prints detected standby robots and current run statistics."""
     print("\n--- Central Hub Broadcast Status ---")
+    print(f"Active Scenario   : {hub.scenario}")
     print(f"Outgoing Channel  : {CONTROL_CHANNEL}")
     print(f"Listening Channels: 1..{MAX_ROBOTS}")
     print(f"Robots Seen in Standby ({len(hub.standby_robots)}):")
@@ -362,7 +414,7 @@ def print_status(hub: CentralHub) -> None:
 
 async def keyboard_listener(hub: CentralHub) -> None:
     """Non-blocking console command loop."""
-    print_help()
+    print_help(scenario=hub.scenario, max_duration_s=hub.max_duration_s)
     while hub._running:
         try:
             line = await asyncio.to_thread(sys.stdin.readline)
@@ -379,7 +431,7 @@ async def keyboard_listener(hub: CentralHub) -> None:
             elif cmd in SAVE_COMMANDS:
                 hub.save_run()
             elif cmd in HELP_COMMANDS:
-                print_help()
+                print_help(scenario=hub.scenario, max_duration_s=hub.max_duration_s)
             elif cmd in EXIT_COMMANDS:
                 hub._running = False
                 break
@@ -408,6 +460,14 @@ async def run_central_hub() -> None:
     try:
         while hub._running:
             await asyncio.sleep(POLL_INTERVAL_SECONDS)
+
+            if not hub._stopping and hub.is_max_duration_reached():
+                print(
+                    f"\n[END] Max run duration ({hub.max_duration_s:.0f}s) reached. "
+                    "Stopping all robots and saving run..."
+                )
+                await hub.stop_all()
+                continue
 
             if not hub._stopping and hub.is_simulation_finished():
                 print("\n[END] No infected robots remaining. Stopping all robots and saving run...")
