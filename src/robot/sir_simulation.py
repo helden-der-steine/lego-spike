@@ -13,6 +13,7 @@ from shared.sim_config import (
     ACTIVE_SCENARIO,
     ALLOW_INFECTED_VACCINATION,
     DEATH_CHECK_INTERVAL_MS,
+    DEATH_DELAY_MS,
     DEATH_PROB_PER_SEC,
     IMMUNITY_DURATION_MS,
     INFECTION_CHECK_INTERVAL_MS,
@@ -52,7 +53,7 @@ class SIRSimulation:
         else:
             self.sir_state = SIRState.SUSCEPTIBLE
         self.infected_since_ms = 0 if self.sir_state == SIRState.INFECTED else None
-        self.last_death_roll_ms = 0 if self.sir_state == SIRState.INFECTED else None
+        self.last_death_roll_ms = None
         self.recovered_since_ms = None
         self.current_zone = Zone.UNKNOWN
         self.peers = {}  # robot_id -> PeerStatus
@@ -63,7 +64,7 @@ class SIRSimulation:
         """Resets run-scoped peer tracking and scenario timers."""
         self.peers.clear()
         self.infected_since_ms = 0 if self.sir_state == SIRState.INFECTED else None
-        self.last_death_roll_ms = 0 if self.sir_state == SIRState.INFECTED else None
+        self.last_death_roll_ms = None
         self.recovered_since_ms = None
         self.clear_vaccination_timer()
 
@@ -155,7 +156,7 @@ class SIRSimulation:
                     if self._should_roll_infection(peer, now_ms) and random.random() < infection_prob:
                         self.sir_state = SIRState.INFECTED
                         self.infected_since_ms = now_ms
-                        self.last_death_roll_ms = now_ms
+                        self.last_death_roll_ms = None
                         self.clear_peer_contact()
                         return other_id
             else:
@@ -186,13 +187,20 @@ class SIRSimulation:
         """
         Periodically rolls mortality risk while Infected ('I') in `deadly_illness`.
 
-        Rolls `random() < DEATH_PROB_PER_SEC` once every `DEATH_CHECK_INTERVAL_MS`.
+        Waits until the robot has been infected for at least `DEATH_DELAY_MS`, then
+        rolls `random() < DEATH_PROB_PER_SEC` once every `DEATH_CHECK_INTERVAL_MS`.
         Transitions 'I' -> 'D' (Deceased) and returns True if death occurred.
         """
         if self.scenario != Scenario.DEADLY_ILLNESS:
             return False
         if self.sir_state != SIRState.INFECTED:
             self.last_death_roll_ms = None
+            return False
+        if self.infected_since_ms is None:
+            self.infected_since_ms = now_ms
+            self.last_death_roll_ms = None
+            return False
+        if now_ms - self.infected_since_ms < DEATH_DELAY_MS:
             return False
         if self.last_death_roll_ms is None:
             self.last_death_roll_ms = now_ms

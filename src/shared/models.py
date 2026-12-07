@@ -24,8 +24,9 @@ class SimulationConfig:
 
 @dataclass(frozen=True)
 class DeadlyIllnessConfig:
+    death_delay_ms: int = 45000
     death_check_interval_ms: int = 1000
-    death_prob_per_sec: float = 0.005
+    death_prob_per_sec: float = 0.003
 
 
 @dataclass(frozen=True)
