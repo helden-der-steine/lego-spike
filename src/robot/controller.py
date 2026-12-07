@@ -29,8 +29,9 @@ from robot.hardware import (
     init_drive_base,
     read_distance_mm,
     show_state,
+    silence_distance_sensor,
 )
-from robot.navigation import ZoneNavigator
+from robot.navigation import UltrasonicTDMAScheduler, ZoneNavigator
 from robot.sir_simulation import SIRSimulation
 from shared.enums import ControlCommand, EventName, SIRState, VaccinatedStatus
 from shared.models import NO_CONTACT_ID
@@ -88,6 +89,15 @@ _observe_error_logged = False
 drive_base = init_drive_base()
 color_sensor = init_color_sensor()
 distance_sensor = init_distance_sensor()
+ultrasonic_tdma = UltrasonicTDMAScheduler(ROBOT_ID)
+
+
+def _read_distance():
+    return read_distance_mm(distance_sensor)
+
+
+def _silence_distance():
+    silence_distance_sensor(distance_sensor)
 
 
 def _current_vaccinated_label():
@@ -192,6 +202,7 @@ def check_laptop_command():
 
 def wait_for_start():
     """Sits in Standby mode until START arrives from the host on Channel 0."""
+    ultrasonic_tdma.silence(_silence_distance)
     show_state(hub, sim.sir_state)
     hub.light.on(Color.ORANGE)
 
@@ -218,6 +229,7 @@ def wait_for_start():
 
 def _shutdown():
     """Stops motors, clears BLE broadcast, and persists/prints the run log."""
+    ultrasonic_tdma.silence(_silence_distance)
     if drive_base:
         drive_base.stop()
     try:
@@ -269,10 +281,16 @@ def main():
 
         now_ms = stopwatch.time()
 
-        # 0. Zone detection, directional transitions, and obstacle/edge avoidance
+        # 0. Zone detection, directional transitions, and TDMA obstacle/edge avoidance
         is_alive = sim.sir_state != SIRState.DEAD
         detected = detect_zone(color_sensor)
-        distance_mm = read_distance_mm(distance_sensor) if is_alive else None
+        distance_mm = ultrasonic_tdma.poll(
+            now_ms,
+            _read_distance,
+            _silence_distance,
+            enabled=(ENABLE_MOVEMENT and is_alive and distance_sensor is not None),
+            now_fn=stopwatch.time,
+        )
         new_zone = navigator.step(
             now_ms,
             sim.current_zone,
@@ -291,6 +309,7 @@ def main():
         observe_peers(now_ms)
         contact_id = sim.check_zone_infection(now_ms)
         if contact_id is not None:
+            ultrasonic_tdma.silence(_silence_distance)
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_INFECTION_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.INFECTION, contact_id=contact_id)
@@ -298,6 +317,7 @@ def main():
 
         # 2. Recovery & SIRS immunity-waning checks
         if sim.check_recovery(now_ms):
+            ultrasonic_tdma.silence(_silence_distance)
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_RECOVERY_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.RECOVERY)
@@ -307,6 +327,7 @@ def main():
 
         # 3. Scenario-specific checks (each no-ops unless its scenario is active)
         if sim.check_death(now_ms):
+            ultrasonic_tdma.silence(_silence_distance)
             if drive_base:
                 drive_base.stop()
             show_state(hub, sim.sir_state)
@@ -315,6 +336,7 @@ def main():
             last_event_ms = now_ms
 
         if sim.check_vaccination(now_ms):
+            ultrasonic_tdma.silence(_silence_distance)
             show_state(hub, sim.sir_state)
             hub.speaker.beep(frequency=BEEP_VACCINATION_FREQ_HZ, duration=BEEP_EVENT_DURATION_MS)
             log_sample(EventName.VACCINATION)

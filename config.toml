@@ -100,12 +100,18 @@ edge_turn_max_deg = 110
 # (at 20 ms/tick and 35 mm/s, 15 ticks ≈ 300 ms / 10.5 mm — filters Red↔Green seam blends).
 zone_debounce_samples = 15
 
-# Ultrasonic obstacle avoidance uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`):
-# triggers reverse below `obstacle_stop_mm`, then keeps backing up until `obstacle_clear_samples`
-# consecutive readings are >= `obstacle_resume_mm` (or None) before turning away.
-obstacle_stop_mm = 80
-obstacle_resume_mm = 100
-obstacle_clear_samples = 3
+# Ultrasonic obstacle avoidance uses TDMA time slots (`ultrasonic_slot_ms` per robot,
+# with a trailing `ultrasonic_guard_ms` silent margin) so only one robot pings at a time
+# and sensors stay in passive listen-only mode (`presence()`) outside their active window.
+# With 10 robots × 150 ms = 1.5 s/cycle (max 105 mm head-on closure at 35 mm/s),
+# `obstacle_stop_mm = 190` preserves ~85 mm of stopping margin even in worst-case approach.
+# Uses a hysteresis band (`obstacle_resume_mm >= obstacle_stop_mm`): triggers reverse below
+# `obstacle_stop_mm`, then backs up until `obstacle_clear_samples` readings are >= `obstacle_resume_mm`.
+ultrasonic_slot_ms = 150             # TDMA slot duration per robot in ms (0 = continuous polling)
+ultrasonic_guard_ms = 50             # Silent guard margin at end of each slot (must be < ultrasonic_slot_ms)
+obstacle_stop_mm = 190
+obstacle_resume_mm = 210
+obstacle_clear_samples = 1
 loop_tick_ms = 20                    # Main hub control loop sleep interval (50 Hz at 20 ms)
 
 [hardware]

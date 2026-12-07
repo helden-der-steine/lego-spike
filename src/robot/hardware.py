@@ -187,6 +187,7 @@ def init_distance_sensor():
     """Initializes the UltrasonicSensor on DISTANCE_SENSOR_PORT, returning None if absent."""
     try:
         sensor = UltrasonicSensor(DISTANCE_SENSOR_PORT)
+        silence_distance_sensor(sensor)
         print(f"UltrasonicSensor detected on {DISTANCE_SENSOR_PORT}")
         return sensor
     except Exception:
@@ -202,6 +203,16 @@ def read_distance_mm(sensor):
         return sensor.distance()
     except Exception:
         return None
+
+
+def silence_distance_sensor(sensor):
+    """Switches UltrasonicSensor to passive listen-only mode (LISTN) to stop pings."""
+    if sensor is None:
+        return
+    try:
+        sensor.presence()
+    except Exception:
+        pass
 
 
 def detect_zone(sensor):

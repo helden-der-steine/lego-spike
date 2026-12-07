@@ -7,7 +7,7 @@ Pure Python so it can run on both the Pybricks hub (MicroPython) and host unit t
 import random
 
 from shared.enums import AgentType, NavState, Zone
-from shared.sim_config import NAV_CONFIG
+from shared.sim_config import MAX_ROBOTS, NAV_CONFIG
 
 # Driving & avoidance tuning parameters (loaded from config.toml)
 DRIVE_SPEED_MM_S = NAV_CONFIG.drive_speed_mm_s
@@ -21,9 +21,12 @@ EDGE_TURN_MIN_DEG = NAV_CONFIG.edge_turn_min_deg
 EDGE_TURN_MAX_DEG = NAV_CONFIG.edge_turn_max_deg
 ZONE_DEBOUNCE_SAMPLES = NAV_CONFIG.zone_debounce_samples
 
+ULTRASONIC_SLOT_MS = NAV_CONFIG.ultrasonic_slot_ms
+ULTRASONIC_GUARD_MS = NAV_CONFIG.ultrasonic_guard_ms
 OBSTACLE_STOP_MM = NAV_CONFIG.obstacle_stop_mm
 OBSTACLE_RESUME_MM = NAV_CONFIG.obstacle_resume_mm
 OBSTACLE_CLEAR_SAMPLES = NAV_CONFIG.obstacle_clear_samples
+LOOP_TICK_MS = NAV_CONFIG.loop_tick_ms
 
 MIN_TURN_CHECK_MS = 100
 TURN_TIMEOUT_BUFFER_MS = 2000
@@ -131,7 +134,12 @@ class ZoneNavigator:
             self._start_turn(now_ms)
             return
 
-        if distance_mm is None or distance_mm >= OBSTACLE_RESUME_MM:
+        # Under TDMA polling, `distance_mm` is None outside this robot's active slot;
+        # keep reversing until an actual sensor reading confirms obstacle clearance.
+        if distance_mm is None:
+            return
+
+        if distance_mm >= OBSTACLE_RESUME_MM:
             self.obstacle_clear_count += 1
             if self.obstacle_clear_count >= OBSTACLE_CLEAR_SAMPLES:
                 self.obstacle_clear_count = 0
@@ -212,3 +220,73 @@ class ZoneNavigator:
                 return None
 
         return self._handle_zone_reading(now_ms, current_zone_val, detected, movement_enabled)
+
+
+class UltrasonicTDMAScheduler:
+    """
+    Time-Division Multiple Access (TDMA) scheduler for the SPIKE Prime UltrasonicSensor.
+
+    Divides time into repeating cycles of `num_slots * slot_ms`. Robot `robot_id`
+    (1-based) owns slot `(robot_id - 1) % num_slots` and only pings during
+    `[0, slot_ms - guard_ms)` of its slot. During the trailing `guard_ms` margin
+    and all other robots' slots, the sensor is switched to passive listen-only mode
+    (`LISTN` via `sensor.presence()`) so it stops emitting ultrasonic pulses.
+
+    Setting `slot_ms = 0` disables TDMA and allows continuous polling every tick.
+    """
+
+    def __init__(
+        self,
+        robot_id,
+        num_slots=MAX_ROBOTS,
+        slot_ms=ULTRASONIC_SLOT_MS,
+        guard_ms=ULTRASONIC_GUARD_MS,
+        tick_ms=LOOP_TICK_MS,
+    ):
+        self.num_slots = max(1, num_slots)
+        self.slot_index = (robot_id - 1) % self.num_slots
+        self.slot_ms = slot_ms
+        self.guard_ms = guard_ms
+        self.tick_ms = max(0, tick_ms)
+        self.active_window_ms = max(0, slot_ms - guard_ms) if slot_ms > 0 else 0
+        self.cycle_ms = self.num_slots * slot_ms if slot_ms > 0 else 0
+        self.is_silent = False
+
+    def is_active_window(self, now_ms):
+        """Returns True if `now_ms` falls inside this robot's active pinging window."""
+        if self.slot_ms <= 0:
+            return True
+        if now_ms < 0:
+            return False
+        cycle_pos = now_ms % self.cycle_ms
+        slot_start = self.slot_index * self.slot_ms
+        return slot_start <= cycle_pos < slot_start + self.active_window_ms
+
+    def silence(self, silence_fn):
+        """Switches the sensor to silent mode once if not already silent."""
+        if not self.is_silent:
+            silence_fn()
+            self.is_silent = True
+
+    def poll(self, now_ms, read_fn, silence_fn, enabled=True, now_fn=None):
+        """
+        Polls the sensor during this robot's active TDMA window and silences it
+        once before the trailing guard margin or outside its slot.
+
+        Returns measured distance in mm during active ticks, or None when silent.
+        """
+        if not enabled:
+            self.silence(silence_fn)
+            return None
+
+        if self.is_active_window(now_ms):
+            self.is_silent = False
+            reading = read_fn()
+            if self.slot_ms > 0:
+                after_ms = now_fn() if now_fn is not None else now_ms
+                if not self.is_active_window(after_ms + self.tick_ms):
+                    self.silence(silence_fn)
+            return reading
+
+        self.silence(silence_fn)
+        return None

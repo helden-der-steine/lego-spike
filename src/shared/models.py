@@ -70,9 +70,11 @@ class NavigationConfig:
     edge_turn_min_deg: int = 45
     edge_turn_max_deg: int = 110
     zone_debounce_samples: int = 3
-    obstacle_stop_mm: int = 80
-    obstacle_resume_mm: int = 100
-    obstacle_clear_samples: int = 3
+    ultrasonic_slot_ms: int = 150
+    ultrasonic_guard_ms: int = 50
+    obstacle_stop_mm: int = 190
+    obstacle_resume_mm: int = 210
+    obstacle_clear_samples: int = 1
     loop_tick_ms: int = 20
 
 

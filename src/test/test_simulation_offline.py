@@ -37,7 +37,7 @@ from enum import Enum
 from host.ble_codec import PybricksValueType, decode_pybricks_payload, encode_pybricks_payload
 from host.central_hub import CentralHub
 from host.log_saver import save_json_log
-from robot.hardware import ICON_D, ICON_I, ICON_R, ICON_S, ICON_V, detect_zone
+from robot.hardware import ICON_D, ICON_I, ICON_R, ICON_S, ICON_V, detect_zone, silence_distance_sensor
 from robot.navigation import (
     BACKUP_DURATION_MS,
     DRIVE_SPEED_MM_S,
@@ -45,8 +45,11 @@ from robot.navigation import (
     OBSTACLE_CLEAR_SAMPLES,
     OBSTACLE_RESUME_MM,
     OBSTACLE_STOP_MM,
+    ULTRASONIC_GUARD_MS,
+    ULTRASONIC_SLOT_MS,
     VALID_ZONES,
     ZONE_DEBOUNCE_SAMPLES,
+    UltrasonicTDMAScheduler,
     ZoneNavigator,
     is_zone_transition_allowed,
     pick_edge_turn_angle,
@@ -344,10 +347,10 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(nav_none.state, "DRIVE")
         self.assertEqual(len(db_none.turns), 0)
 
-        # 4. Distance sensor obstacle stop, backup, and turn away (80 mm / 100 mm thresholds)
-        self.assertEqual(OBSTACLE_STOP_MM, 80)
-        self.assertEqual(OBSTACLE_RESUME_MM, 100)
-        self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 3)
+        # 4. Distance sensor obstacle stop, backup, and turn away (190 mm / 210 mm thresholds for 1.5s TDMA)
+        self.assertEqual(OBSTACLE_STOP_MM, 190)
+        self.assertEqual(OBSTACLE_RESUME_MM, 210)
+        self.assertEqual(OBSTACLE_CLEAR_SAMPLES, 1)
         db_obs = FakeDriveBase()
         nav_obs = ZoneNavigator("A", drive_base_obj=db_obs, has_color_sensor=True)
         nav_obs.start(now_ms=0)
@@ -358,14 +361,19 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
         self.assertEqual(len(db_obs.turns), 0)
 
-        # Still inside hysteresis band (< 100 mm) -> keeps backing up
-        nav_obs.step(40, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
+        # Silent TDMA ticks (distance_mm=None) must keep backing up rather than falsely clearing
+        for t in (40, 60, 80, 100):
+            nav_obs.step(t, "Red", "Red", distance_mm=None)
+            self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
+
+        # Still inside hysteresis band (< 210 mm) -> keeps backing up
+        nav_obs.step(120, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM - 5)
         self.assertEqual(nav_obs.state, "OBSTACLE_BACKUP")
         self.assertEqual(db_obs.drives[-1], (-DRIVE_SPEED_MM_S, 0))
 
-        # Obstacle cleared (>= 100 mm) for OBSTACLE_CLEAR_SAMPLES -> transitions to TURN away
+        # Obstacle cleared (>= 210 mm) for OBSTACLE_CLEAR_SAMPLES -> transitions to TURN away
         for i in range(OBSTACLE_CLEAR_SAMPLES):
-            nav_obs.step(60 + i * 20, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
+            nav_obs.step(140 + i * 20, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "TURN")
         self.assertEqual(len(db_obs.turns), 1)
         self.assertTrue(45 <= db_obs.turns[-1][0] <= 110)
@@ -375,6 +383,90 @@ class TestPybricksAgent(unittest.TestCase):
         nav_obs.step(300, "Red", "Red", distance_mm=OBSTACLE_RESUME_MM)
         self.assertEqual(nav_obs.state, "DRIVE")
         self.assertEqual(db_obs.drives[-1], (DRIVE_SPEED_MM_S, 0))
+
+    def test_ultrasonic_tdma_scheduler(self):
+        self.assertEqual(ULTRASONIC_SLOT_MS, 150)
+        self.assertEqual(ULTRASONIC_GUARD_MS, 50)
+
+        schedulers = [UltrasonicTDMAScheduler(rid) for rid in range(1, 11)]
+        for s in schedulers:
+            self.assertEqual(s.cycle_ms, 1500)
+            self.assertEqual(s.active_window_ms, 100)
+
+        # At every ms across 2 full cycles, at most 1 robot is active and a 50 ms silent gap separates neighbors
+        for t in range(0, 3000, 10):
+            active_ids = [rid for rid, s in enumerate(schedulers, start=1) if s.is_active_window(t)]
+            self.assertLessEqual(len(active_ids), 1, f"Overlap at t={t}ms: {active_ids}")
+            slot_offset = t % 150
+            if slot_offset >= 100:
+                self.assertEqual(active_ids, [], f"Guard band violated at t={t}ms: {active_ids}")
+            else:
+                expected_id = ((t // 150) % 10) + 1
+                self.assertEqual(active_ids, [expected_id], f"Wrong active robot at t={t}ms")
+
+        # Verify poll() reads only in slot, silences before guard band, and avoids redundant silence calls
+        class FakeUltrasonic:
+            def __init__(self):
+                self.reads = 0
+                self.silences = 0
+
+            def distance(self):
+                self.reads += 1
+                return 250
+
+            def presence(self):
+                self.silences += 1
+                return False
+
+        sensor = FakeUltrasonic()
+        sched2 = UltrasonicTDMAScheduler(robot_id=2, num_slots=10, slot_ms=150, guard_ms=50, tick_ms=20)
+        # Robot 2 owns [150, 250) inside each 1500 ms cycle
+        # Before slot: silences once on first silent tick, then no redundant presence() calls
+        self.assertIsNone(sched2.poll(0, sensor.distance, lambda: silence_distance_sensor(sensor)))
+        self.assertEqual(sensor.silences, 1)
+        for t in range(20, 150, 20):
+            self.assertIsNone(sched2.poll(t, sensor.distance, lambda: silence_distance_sensor(sensor)))
+        self.assertEqual(sensor.silences, 1)
+        self.assertEqual(sensor.reads, 0)
+
+        # Inside active window [150, 250): reads at 160, 180, 200, 220, 240; silences right after 240
+        for t in (160, 180, 200, 220):
+            self.assertEqual(sched2.poll(t, sensor.distance, lambda: silence_distance_sensor(sensor)), 250)
+            self.assertFalse(sched2.is_silent)
+        self.assertEqual(sched2.poll(240, sensor.distance, lambda: silence_distance_sensor(sensor)), 250)
+        self.assertTrue(sched2.is_silent)
+        self.assertEqual(sensor.silences, 2)
+        self.assertEqual(sensor.reads, 5)
+
+        # Slow read crossing near guard band (now_fn advances during read_fn) silences immediately
+        clock = [1710]
+
+        def slow_read():
+            clock[0] += 35  # 1745 + 20 = 1765 >= 1750 (end of [1650, 1750))
+            return 180
+
+        self.assertEqual(
+            sched2.poll(clock[0], slow_read, lambda: silence_distance_sensor(sensor), now_fn=lambda: clock[0]),
+            180,
+        )
+        self.assertTrue(sched2.is_silent)
+        self.assertEqual(sensor.silences, 3)
+
+        # Disabled polling silences once and returns None even inside active window
+        sched_disabled = UltrasonicTDMAScheduler(robot_id=1, num_slots=10, slot_ms=150, guard_ms=50, tick_ms=20)
+        sensor_dis = FakeUltrasonic()
+        self.assertIsNone(sched_disabled.poll(0, sensor_dis.distance, sensor_dis.presence, enabled=False))
+        self.assertIsNone(sched_disabled.poll(20, sensor_dis.distance, sensor_dis.presence, enabled=False))
+        self.assertEqual(sensor_dis.reads, 0)
+        self.assertEqual(sensor_dis.silences, 1)
+
+        # slot_ms=0 disables TDMA (continuous polling)
+        sched_cont = UltrasonicTDMAScheduler(robot_id=3, num_slots=10, slot_ms=0, guard_ms=0, tick_ms=20)
+        sensor_cont = FakeUltrasonic()
+        self.assertEqual(sched_cont.poll(0, sensor_cont.distance, sensor_cont.presence), 250)
+        self.assertEqual(sched_cont.poll(500, sensor_cont.distance, sensor_cont.presence), 250)
+        self.assertEqual(sensor_cont.reads, 2)
+        self.assertEqual(sensor_cont.silences, 0)
 
     def test_detect_zone_new_paper_hsv(self):
         class FakeHSV:
@@ -546,6 +638,11 @@ class TestPybricksAgent(unittest.TestCase):
         self.assertEqual(cfg.scenarios.re_infection.immunity_duration_ms, 60000)
         self.assertEqual(cfg.scenarios.re_infection.max_run_duration_ms, 300000)
         self.assertEqual(cfg.scenarios.vaccination.vaccination_zone, Zone.GREEN)
+        self.assertEqual(cfg.navigation.ultrasonic_slot_ms, 150)
+        self.assertEqual(cfg.navigation.ultrasonic_guard_ms, 50)
+        self.assertEqual(cfg.navigation.obstacle_stop_mm, 190)
+        self.assertEqual(cfg.navigation.obstacle_resume_mm, 210)
+        self.assertEqual(cfg.navigation.obstacle_clear_samples, 1)
         self.assertEqual(cfg.host.max_run_duration_ms, 0)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
@@ -588,6 +685,11 @@ class TestPybricksAgent(unittest.TestCase):
         bad_immunity["scenarios"]["re_infection"]["immunity_duration_ms"] = 0
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_immunity)
+
+        bad_guard = deepcopy(raw_toml)
+        bad_guard["navigation"]["ultrasonic_guard_ms"] = bad_guard["navigation"]["ultrasonic_slot_ms"]
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_guard)
 
         bad_vax_zone = deepcopy(raw_toml)
         bad_vax_zone["scenarios"]["vaccination"]["vaccination_zone"] = "0"

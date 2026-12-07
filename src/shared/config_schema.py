@@ -176,6 +176,9 @@ def _validate_scenarios(raw_scenarios):
 def _validate_navigation(raw_nav):
     min_deg = _require_int(raw_nav, "edge_turn_min_deg", "navigation", min_val=1, max_val=360)
     max_deg = _require_int(raw_nav, "edge_turn_max_deg", "navigation", min_val=min_deg, max_val=360)
+    slot_ms = _require_int(raw_nav, "ultrasonic_slot_ms", "navigation", min_val=0)
+    guard_max = slot_ms - 1 if slot_ms > 0 else None
+    guard_ms = _require_int(raw_nav, "ultrasonic_guard_ms", "navigation", min_val=0, max_val=guard_max)
     stop_mm = _require_int(raw_nav, "obstacle_stop_mm", "navigation", min_val=0)
     resume_mm = _require_int(raw_nav, "obstacle_resume_mm", "navigation", min_val=stop_mm)
 
@@ -189,6 +192,8 @@ def _validate_navigation(raw_nav):
         edge_turn_min_deg=min_deg,
         edge_turn_max_deg=max_deg,
         zone_debounce_samples=_require_int(raw_nav, "zone_debounce_samples", "navigation", min_val=1),
+        ultrasonic_slot_ms=slot_ms,
+        ultrasonic_guard_ms=guard_ms,
         obstacle_stop_mm=stop_mm,
         obstacle_resume_mm=resume_mm,
         obstacle_clear_samples=_require_int(raw_nav, "obstacle_clear_samples", "navigation", min_val=1),
