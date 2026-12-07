@@ -14,16 +14,16 @@ This project uses connectionless BLE broadcasts (`START`/`STOP` from host on Cha
 
 1. **Prepare Python Environment & Hubs**
    - Power on the SPIKE Prime hubs (`Held-1`..`Held-10`) and make sure they are **not** connected to `beta.pybricks.com` in a browser.
-   - Ensure `.venv` is synced (run automatically by `deploy_script.ps1`, or run `.\venv.ps1` manually).
+   - Ensure `.venv` is synced (run automatically by `deploy.ps1` / `deploy.sh`, or run `.\venv.ps1` manually).
 
 2. **Sync Config and Deploy to Robots**
-   - Deploy `src/run_robot.py` to all configured hubs (automatically runs `python -m host.config_sync` first to generate `src/shared/generated_config.py`):
+   - Deploy `src/run_robot.py` to all configured hubs in parallel (or pass `-Sequential` / `--sequential` for one hub at a time; automatically runs `python -m host.config_sync` first to generate `src/shared/generated_config.py`):
      ```powershell
-     .\deploy_script.ps1
+     .\deploy.ps1
      ```
    - To deploy to a subset or retry failed hubs:
      ```powershell
-     .\deploy_script.ps1 -RobotIds 1,2,3
+     .\deploy.ps1 -RobotIds 1,2,3
      ```
    - Each deployed hub displays its SIR icon, turns its status light **Orange** (Standby), broadcasts `STANDBY`, and listens on Channel `0`.
 

@@ -37,7 +37,7 @@ from enum import Enum
 from host.ble_codec import PybricksValueType, decode_pybricks_payload, encode_pybricks_payload
 from host.central_hub import CentralHub
 from host.log_saver import save_json_log
-from robot.hardware import ICON_I, ICON_R, ICON_S, ICON_V, detect_zone
+from robot.hardware import ICON_D, ICON_I, ICON_R, ICON_S, ICON_V, detect_zone
 from robot.navigation import (
     BACKUP_DURATION_MS,
     DRIVE_SPEED_MM_S,
@@ -52,7 +52,7 @@ from robot.navigation import (
     pick_edge_turn_angle,
 )
 from robot.sir_simulation import SIRSimulation
-from shared.enums import AgentType, ControlCommand, EventName, NavState, SIRState, VaccinatedStatus, Zone
+from shared.enums import AgentType, ControlCommand, EventName, NavState, SIRState, Scenario, VaccinatedStatus, Zone
 from shared.protocol import (
     CONTROL_CHANNEL,
     ROBOT_CHANNELS,
@@ -538,14 +538,26 @@ class TestPybricksAgent(unittest.TestCase):
 
         cfg = load_toml_config()
         self.assertTrue(is_dataclass(cfg))
+        self.assertEqual(cfg.simulation.scenario, Scenario.DEFAULT)
         self.assertEqual(cfg.simulation.infection_prob_per_sec, 0.05)
+        self.assertEqual(cfg.scenarios.deadly_illness.death_prob_per_sec, 0.005)
+        self.assertEqual(cfg.scenarios.lockdown.lockdown_start_ms, 60000)
+        self.assertEqual(cfg.scenarios.re_infection.immunity_duration_ms, 60000)
+        self.assertEqual(cfg.scenarios.re_infection.max_run_duration_ms, 300000)
+        self.assertEqual(cfg.scenarios.vaccination.vaccination_zone, Zone.GREEN)
+        self.assertEqual(cfg.host.max_run_duration_ms, 0)
         self.assertEqual(cfg.robots[2].initial_infected, True)
         self.assertEqual(cfg.default_robot.vaccinated, False)
 
         with DEFAULT_CONFIG_PATH.open("rb") as f:
             raw_toml = tomllib.load(f)
 
-        # Invalid agent_type or out-of-range probability must fail fast
+        # Invalid agent_type, scenario, or out-of-range parameters must fail fast
+        bad_scenario = deepcopy(raw_toml)
+        bad_scenario["simulation"]["scenario"] = "unknown_mode"
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_scenario)
+
         bad_prob = deepcopy(raw_toml)
         bad_prob["simulation"]["infection_prob_per_sec"] = 1.5
         with self.assertRaises(ValueError):
@@ -555,6 +567,31 @@ class TestPybricksAgent(unittest.TestCase):
         bad_port["hardware"]["left_motor_port"] = "Z"
         with self.assertRaises(ValueError):
             validate_and_normalize(bad_port)
+
+        bad_death_prob = deepcopy(raw_toml)
+        bad_death_prob["scenarios"]["deadly_illness"]["death_prob_per_sec"] = -0.1
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_death_prob)
+
+        bad_lockdown_prob = deepcopy(raw_toml)
+        bad_lockdown_prob["scenarios"]["lockdown"]["lockdown_infection_prob_per_sec"] = 1.5
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_lockdown_prob)
+
+        bad_immunity = deepcopy(raw_toml)
+        bad_immunity["scenarios"]["re_infection"]["immunity_duration_ms"] = 0
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_immunity)
+
+        bad_vax_zone = deepcopy(raw_toml)
+        bad_vax_zone["scenarios"]["vaccination"]["vaccination_zone"] = "0"
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_vax_zone)
+
+        bad_max_dur = deepcopy(raw_toml)
+        bad_max_dur["host"]["max_run_duration_ms"] = -5
+        with self.assertRaises(ValueError):
+            validate_and_normalize(bad_max_dur)
 
         with tempfile.TemporaryDirectory() as tmpdir:
             out_file = Path(tmpdir) / "generated_config.py"
@@ -774,6 +811,277 @@ class TestPybricksAgent(unittest.TestCase):
             # Attempt 1 saw Robot 7 still broadcasting -> retried on Attempt 2 -> all silent
             self.assertEqual(calls, [ControlCommand.STOP, ControlCommand.STOP])
             self.assertFalse(chub.run_started)
+
+    def test_default_scenario_isolates_other_scenario_behaviors(self):
+        """Default SIR scenario must not trigger mortality, lockdown, waning immunity, or vaccination."""
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import (
+            DEATH_CHECK_INTERVAL_MS,
+            IMMUNITY_DURATION_MS,
+            LOCKDOWN_START_MS,
+            VACCINATION_DWELL_MS,
+            VACCINATION_START_MS,
+            VACCINATION_ZONE,
+            effective_max_run_duration_ms,
+        )
+
+        self.assertEqual(effective_max_run_duration_ms(Scenario.DEFAULT), 0)
+        self.assertEqual(effective_max_run_duration_ms(Scenario.RE_INFECTION), 300000)
+
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+
+            # initial_vaccinated is ignored outside vaccination scenario
+            s_sim = SIRSimulation(initial_vaccinated=True, scenario=Scenario.DEFAULT)
+            self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
+
+            # Lockdown never activates
+            self.assertFalse(s_sim.is_lockdown_active(LOCKDOWN_START_MS + 10000))
+            self.assertEqual(s_sim.current_infection_prob(LOCKDOWN_START_MS + 10000), INFECTION_PROB_PER_SEC)
+
+            # Vaccination never activates
+            s_sim.current_zone = VACCINATION_ZONE
+            self.assertFalse(s_sim.check_vaccination(VACCINATION_START_MS))
+            self.assertFalse(s_sim.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
+
+            # Mortality never activates, and immunity never wanes
+            i_sim = SIRSimulation(initial_infected=True, scenario=Scenario.DEFAULT)
+            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS))
+            self.assertEqual(i_sim.sir_state, SIRState.INFECTED)
+            self.assertTrue(i_sim.check_recovery(RECOVERY_DURATION_MS))
+            self.assertFalse(i_sim.check_immunity_loss(RECOVERY_DURATION_MS + IMMUNITY_DURATION_MS + 10000))
+            self.assertEqual(i_sim.sir_state, SIRState.RECOVERED)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_deadly_illness_scenario(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import DEATH_CHECK_INTERVAL_MS, DEATH_PROB_PER_SEC
+
+        self.assertEqual(DEATH_CHECK_INTERVAL_MS, 1000)
+        self.assertEqual(DEATH_PROB_PER_SEC, 0.005)
+        self.assertEqual(SIRState.DEAD, "D")
+        self.assertIsNotNone(ICON_D)
+
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+
+            s_sim = SIRSimulation(initial_infected=False, scenario=Scenario.DEADLY_ILLNESS)
+            self.assertFalse(s_sim.check_death(10000))
+            self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
+
+            i_sim = SIRSimulation(initial_infected=True, scenario=Scenario.DEADLY_ILLNESS)
+            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS - 1))
+
+            sir_simulation.random.random = lambda: 0.99
+            self.assertFalse(i_sim.check_death(DEATH_CHECK_INTERVAL_MS))
+            self.assertEqual(i_sim.sir_state, SIRState.INFECTED)
+
+            sir_simulation.random.random = lambda: 0.0
+            self.assertTrue(i_sim.check_death(2 * DEATH_CHECK_INTERVAL_MS))
+            self.assertEqual(i_sim.sir_state, SIRState.DEAD)
+            self.assertIsNone(i_sim.infected_since_ms)
+
+            # Dead robot cannot recover or infect others
+            self.assertFalse(i_sim.check_recovery(RECOVERY_DURATION_MS + 10000))
+            s_sim.current_zone = Zone.RED
+            s_sim.observe_peer_packet(2, SIRState.DEAD, Zone.RED, 10000)
+            s_sim.observe_peer_packet(2, SIRState.DEAD, Zone.RED, 50000)
+            self.assertIsNone(s_sim.check_zone_infection(50000))
+            self.assertEqual(s_sim.sir_state, SIRState.SUSCEPTIBLE)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_lockdown_scenario(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import LOCKDOWN_INFECTION_PROB_PER_SEC, LOCKDOWN_START_MS
+
+        self.assertEqual(LOCKDOWN_START_MS, 60000)
+        self.assertEqual(LOCKDOWN_INFECTION_PROB_PER_SEC, 0.01)
+        mid_roll = (LOCKDOWN_INFECTION_PROB_PER_SEC + INFECTION_PROB_PER_SEC) / 2.0
+
+        orig_random = sir_simulation.random.random
+        try:
+            sim_before = SIRSimulation(initial_infected=False, scenario=Scenario.LOCKDOWN)
+            sim_before.current_zone = Zone.RED
+            self.assertFalse(sim_before.is_lockdown_active(LOCKDOWN_START_MS - 1))
+            self.assertEqual(sim_before.current_infection_prob(LOCKDOWN_START_MS - 1), INFECTION_PROB_PER_SEC)
+
+            sir_simulation.random.random = lambda: mid_roll
+            sim_before.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, 0)
+            self.assertIsNone(sim_before.check_zone_infection(0))
+            sim_before.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, INFECTION_CONTACT_MS)
+            self.assertEqual(sim_before.check_zone_infection(INFECTION_CONTACT_MS), 2)
+
+            sim_after = SIRSimulation(initial_infected=False, scenario=Scenario.LOCKDOWN)
+            sim_after.current_zone = Zone.RED
+            self.assertTrue(sim_after.is_lockdown_active(LOCKDOWN_START_MS))
+            self.assertEqual(sim_after.current_infection_prob(LOCKDOWN_START_MS), LOCKDOWN_INFECTION_PROB_PER_SEC)
+
+            t0 = LOCKDOWN_START_MS
+            sim_after.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, t0)
+            self.assertIsNone(sim_after.check_zone_infection(t0))
+
+            t_roll_1 = t0 + INFECTION_CONTACT_MS
+            sim_after.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, t_roll_1)
+            self.assertIsNone(sim_after.check_zone_infection(t_roll_1))
+            self.assertEqual(sim_after.sir_state, SIRState.SUSCEPTIBLE)
+
+            sir_simulation.random.random = lambda: LOCKDOWN_INFECTION_PROB_PER_SEC / 2.0
+            t_roll_2 = t_roll_1 + INFECTION_CHECK_INTERVAL_MS
+            sim_after.observe_peer_packet(2, SIRState.INFECTED, Zone.RED, t_roll_2)
+            self.assertEqual(sim_after.check_zone_infection(t_roll_2), 2)
+            self.assertEqual(sim_after.sir_state, SIRState.INFECTED)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_re_infection_scenario_and_max_run_duration(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import IMMUNITY_DURATION_MS
+
+        self.assertEqual(IMMUNITY_DURATION_MS, 60000)
+
+        sim = SIRSimulation(initial_infected=True, scenario=Scenario.RE_INFECTION)
+        sim.current_zone = Zone.RED
+
+        self.assertTrue(sim.check_recovery(RECOVERY_DURATION_MS))
+        self.assertEqual(sim.sir_state, SIRState.RECOVERED)
+        self.assertFalse(sim.check_immunity_loss(RECOVERY_DURATION_MS + IMMUNITY_DURATION_MS - 1))
+
+        t_wane = RECOVERY_DURATION_MS + IMMUNITY_DURATION_MS
+        self.assertTrue(sim.check_immunity_loss(t_wane))
+        self.assertEqual(sim.sir_state, SIRState.SUSCEPTIBLE)
+
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+            sim.observe_peer_packet(3, SIRState.INFECTED, Zone.RED, t_wane)
+            self.assertIsNone(sim.check_zone_infection(t_wane))
+            t_reinf = t_wane + INFECTION_CONTACT_MS
+            sim.observe_peer_packet(3, SIRState.INFECTED, Zone.RED, t_reinf)
+            self.assertEqual(sim.check_zone_infection(t_reinf), 3)
+            self.assertEqual(sim.sir_state, SIRState.INFECTED)
+        finally:
+            sir_simulation.random.random = orig_random
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(max_duration_s=300.0, output_dir=tmpdir, scenario=Scenario.RE_INFECTION)
+            self.assertFalse(chub.is_max_duration_reached(now=1000.0))
+            chub.handle_broadcast_packet(2, [2, 10.0, "I", "Red", 1, "A"])
+            chub.run_started_at = 1000.0
+            self.assertFalse(chub.is_max_duration_reached(now=1299.9))
+            self.assertTrue(chub.is_max_duration_reached(now=1300.0))
+
+            chub.run_started_at = 2000.0
+            chub.handle_broadcast_packet(2, [2, 300.0, "I", "Red", 2, "S"])
+            self.assertTrue(chub.is_max_duration_reached(now=2001.0))
+            self.assertFalse(chub.is_max_duration_reached(now=9999.0, max_duration_s=0.0))
+
+    def test_vaccination_scenario(self):
+        import robot.sir_simulation as sir_simulation
+        from shared.sim_config import VACCINATION_DWELL_MS, VACCINATION_START_MS, VACCINATION_ZONE
+
+        orig_random = sir_simulation.random.random
+        try:
+            sir_simulation.random.random = lambda: 0.0
+
+            # Pre-vaccinated robot starts in V
+            pre_vax = SIRSimulation(initial_vaccinated=True, scenario=Scenario.VACCINATION)
+            self.assertEqual(pre_vax.sir_state, SIRState.VACCINATED)
+
+            sim = SIRSimulation(initial_infected=False, scenario=Scenario.VACCINATION)
+            sim.current_zone = VACCINATION_ZONE
+            # Before vaccination_start_ms, no vaccination
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS - 1))
+            self.assertIsNone(sim.vaccination_zone_enter_ms)
+
+            # Dwell in vaccination zone then roll
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS))
+            self.assertFalse(sim.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS - 1))
+            self.assertTrue(sim.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(sim.sir_state, SIRState.VACCINATED)
+
+            # Vaccinated robot is immune to infection
+            sim.observe_peer_packet(2, SIRState.INFECTED, VACCINATION_ZONE, 100000)
+            sim.observe_peer_packet(2, SIRState.INFECTED, VACCINATION_ZONE, 150000)
+            self.assertIsNone(sim.check_zone_infection(150000))
+            self.assertEqual(sim.sir_state, SIRState.VACCINATED)
+
+            # Infected robot blocked by default, allowed when toggle is True
+            i_blocked = SIRSimulation(
+                initial_infected=True, allow_infected_vaccination=False, scenario=Scenario.VACCINATION
+            )
+            i_blocked.current_zone = VACCINATION_ZONE
+            self.assertFalse(i_blocked.check_vaccination(VACCINATION_START_MS))
+            self.assertFalse(i_blocked.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(i_blocked.sir_state, SIRState.INFECTED)
+
+            i_allowed = SIRSimulation(
+                initial_infected=True, allow_infected_vaccination=True, scenario=Scenario.VACCINATION
+            )
+            i_allowed.current_zone = VACCINATION_ZONE
+            self.assertFalse(i_allowed.check_vaccination(VACCINATION_START_MS))
+            self.assertTrue(i_allowed.check_vaccination(VACCINATION_START_MS + VACCINATION_DWELL_MS))
+            self.assertEqual(i_allowed.sir_state, SIRState.VACCINATED)
+        finally:
+            sir_simulation.random.random = orig_random
+
+    def test_central_hub_banner_and_plot_analysis_for_all_scenarios(self):
+        import io
+        from contextlib import redirect_stdout
+        from host.central_hub import print_help
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            print_help(scenario=Scenario.LOCKDOWN, max_duration_s=0.0)
+        banner = buf.getvalue()
+        self.assertIn("Active Scenario", banner)
+        self.assertIn("lockdown", banner)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(output_dir=tmpdir)
+            chub.handle_broadcast_packet(1, [1, 0.0, "S", "Green", 1, "A"])
+            chub.handle_broadcast_packet(2, [2, 0.0, "I", "Red", 1, "A"])
+            chub.handle_broadcast_packet(1, [1, 92.0, "V", "Green", 2, "V"])
+            chub.handle_broadcast_packet(2, [2, 110.0, "D", "Red", 2, "D"])
+
+            self.assertEqual(chub.current_run_entries[2].event, EventName.VACCINATION)
+            self.assertEqual(chub.current_run_entries[2].vaccinated, VaccinatedStatus.YES)
+            self.assertEqual(chub.current_run_entries[3].event, EventName.DEATH)
+            self.assertEqual(chub.current_run_entries[3].sir_state, SIRState.DEAD)
+
+            saved = chub.save_run()
+            self.assertIsNotNone(saved)
+            assert saved is not None
+
+            orig_mpl = {k: sys.modules.get(k) for k in ("matplotlib", "matplotlib.patches", "matplotlib.pyplot")}
+            try:
+                for k in orig_mpl:
+                    if orig_mpl[k] is None:
+                        sys.modules[k] = MagicMock()
+                from host.plot_runs import _resolve_marker_times, analyze_run
+
+                analysis = analyze_run(saved)
+                self.assertEqual(len(analysis.vaccination_events), 1)
+                self.assertEqual(analysis.vaccinations_by_zone["Green"], 1)
+                self.assertEqual(analysis.robots[1].vaccination_t, 92.0)
+                self.assertEqual(analysis.robots[1].vaccinated, "Yes")
+                self.assertEqual(len(analysis.death_events), 1)
+                self.assertEqual(analysis.deaths_by_zone["Red"], 1)
+                self.assertEqual(analysis.robots[2].death_t, 110.0)
+                self.assertEqual(analysis.sir_timeline[-1][4], 1)
+                self.assertEqual(analysis.sir_timeline[-1][5], 1)
+                self.assertEqual(analysis.inferred_transitions, [])
+
+                # Explicit default scenario should suppress optional lockdown/vax marker lines
+                self.assertEqual(_resolve_marker_times(analysis, scenario="default"), (None, None))
+            finally:
+                for k, v in orig_mpl.items():
+                    if v is None:
+                        sys.modules.pop(k, None)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,14 @@
 """
 Synchronizes `config.toml` into the gitignored Pybricks hub module `src/shared/generated_config.py`.
 
-Run before deploying to hubs (invoked automatically by `deploy_script.ps1`):
+Run before deploying to hubs (invoked automatically by `deploy.ps1` / `deploy.sh`):
     uv run python -m host.config_sync
 """
 
 from dataclasses import fields, is_dataclass
 from enum import StrEnum
 from pathlib import Path
+import sys
 import tomllib
 
 from shared.config_schema import validate_and_normalize
@@ -21,19 +22,24 @@ MODEL_IMPORTS = (
     "AppConfig",
     "BlueHSVConfig",
     "ColorHSVConfig",
+    "DeadlyIllnessConfig",
     "GreenHSVConfig",
     "HardwareConfig",
     "HostConfig",
+    "LockdownConfig",
     "NavigationConfig",
+    "ReInfectionConfig",
     "RedHSVConfig",
     "RobotConfig",
+    "ScenariosConfig",
     "SimulationConfig",
     "SpeakerConfig",
+    "VaccinationConfig",
     "YellowHSVConfig",
 )
 
 
-ENUM_IMPORTS = ("AgentType", "PortLetter")
+ENUM_IMPORTS = ("AgentType", "PortLetter", "Scenario", "Zone")
 
 
 def _format_value(val: object, indent: int = 0) -> str:
@@ -90,8 +96,13 @@ def sync_hub_config(
 
 
 def main() -> None:
+    if "--print-scenario" in sys.argv[1:]:
+        config = load_toml_config()
+        print(config.simulation.scenario)
+        return
+    config = load_toml_config()
     out_path = sync_hub_config()
-    print(f"[OK] Synced config.toml -> {out_path}")
+    print(f"[OK] Synced config.toml (scenario: {config.simulation.scenario}) -> {out_path}")
 
 
 if __name__ == "__main__":

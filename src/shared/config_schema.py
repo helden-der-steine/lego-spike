@@ -5,23 +5,28 @@ Validates types, allowed values, and ranges on the host PC so invalid settings
 fail fast before running experiments or deploying to SPIKE Prime hubs.
 """
 
-from shared.enums import AgentType, PortLetter
+from shared.enums import AgentType, PortLetter, Scenario, Zone
 from shared.models import (
     AppConfig,
     BlueHSVConfig,
     ColorHSVConfig,
+    DeadlyIllnessConfig,
     GreenHSVConfig,
     HardwareConfig,
     HostConfig,
+    LockdownConfig,
     NavigationConfig,
+    ReInfectionConfig,
     RedHSVConfig,
     RobotConfig,
+    ScenariosConfig,
     SimulationConfig,
     SpeakerConfig,
+    VaccinationConfig,
     YellowHSVConfig,
 )
 
-REQUIRED_SECTIONS = ("simulation", "navigation", "hardware", "host", "robots")
+REQUIRED_SECTIONS = ("simulation", "scenarios", "navigation", "hardware", "host", "robots")
 
 
 def _require_section(parent, key, path):
@@ -86,6 +91,7 @@ def _validate_robot_entry(entry, path):
 
 def _validate_simulation(raw_sim):
     return SimulationConfig(
+        scenario=_require_enum(raw_sim, "scenario", "simulation", Scenario),
         enable_movement=_require_bool(raw_sim, "enable_movement", "simulation"),
         max_robots=_require_int(raw_sim, "max_robots", "simulation", min_val=1, max_val=20),
         infection_contact_ms=_require_int(raw_sim, "infection_contact_ms", "simulation", min_val=0),
@@ -99,6 +105,68 @@ def _validate_simulation(raw_sim):
         log_interval_ms=_require_int(raw_sim, "log_interval_ms", "simulation", min_val=1),
         peer_contact_timeout_ms=_require_int(raw_sim, "peer_contact_timeout_ms", "simulation", min_val=1),
         peer_state_timeout_ms=_require_int(raw_sim, "peer_state_timeout_ms", "simulation", min_val=1),
+    )
+
+
+def _validate_scenarios(raw_scenarios):
+    raw_deadly = _require_section(raw_scenarios, "deadly_illness", "scenarios.deadly_illness")
+    raw_lockdown = _require_section(raw_scenarios, "lockdown", "scenarios.lockdown")
+    raw_reinf = _require_section(raw_scenarios, "re_infection", "scenarios.re_infection")
+    raw_vax = _require_section(raw_scenarios, "vaccination", "scenarios.vaccination")
+
+    vax_zone = _require_enum(raw_vax, "vaccination_zone", "scenarios.vaccination", Zone)
+    if vax_zone == Zone.UNKNOWN:
+        raise ValueError(
+            "Config 'scenarios.vaccination.vaccination_zone' must be a valid arena zone ('Red', 'Yellow', 'Green', 'Blue')"
+        )
+
+    return ScenariosConfig(
+        deadly_illness=DeadlyIllnessConfig(
+            death_check_interval_ms=_require_int(
+                raw_deadly, "death_check_interval_ms", "scenarios.deadly_illness", min_val=1
+            ),
+            death_prob_per_sec=_require_float(
+                raw_deadly, "death_prob_per_sec", "scenarios.deadly_illness", min_val=0.0, max_val=1.0
+            ),
+        ),
+        lockdown=LockdownConfig(
+            lockdown_start_ms=_require_int(
+                raw_lockdown, "lockdown_start_ms", "scenarios.lockdown", min_val=0
+            ),
+            lockdown_infection_prob_per_sec=_require_float(
+                raw_lockdown,
+                "lockdown_infection_prob_per_sec",
+                "scenarios.lockdown",
+                min_val=0.0,
+                max_val=1.0,
+            ),
+        ),
+        re_infection=ReInfectionConfig(
+            immunity_duration_ms=_require_int(
+                raw_reinf, "immunity_duration_ms", "scenarios.re_infection", min_val=1
+            ),
+            max_run_duration_ms=_require_int(
+                raw_reinf, "max_run_duration_ms", "scenarios.re_infection", min_val=0
+            ),
+        ),
+        vaccination=VaccinationConfig(
+            vaccination_start_ms=_require_int(
+                raw_vax, "vaccination_start_ms", "scenarios.vaccination", min_val=0
+            ),
+            vaccination_zone=vax_zone,
+            vaccination_dwell_ms=_require_int(
+                raw_vax, "vaccination_dwell_ms", "scenarios.vaccination", min_val=0
+            ),
+            vaccination_check_interval_ms=_require_int(
+                raw_vax, "vaccination_check_interval_ms", "scenarios.vaccination", min_val=1
+            ),
+            vaccination_prob_per_sec=_require_float(
+                raw_vax, "vaccination_prob_per_sec", "scenarios.vaccination", min_val=0.0, max_val=1.0
+            ),
+            allow_infected_vaccination=_require_bool(
+                raw_vax, "allow_infected_vaccination", "scenarios.vaccination"
+            ),
+        ),
     )
 
 
@@ -139,6 +207,8 @@ def _validate_hardware(raw_hw):
         start_duration_ms=_require_int(raw_speaker, "start_duration_ms", "hardware.speaker", min_val=1),
         infection_freq_hz=_require_int(raw_speaker, "infection_freq_hz", "hardware.speaker", min_val=20),
         recovery_freq_hz=_require_int(raw_speaker, "recovery_freq_hz", "hardware.speaker", min_val=20),
+        death_freq_hz=_require_int(raw_speaker, "death_freq_hz", "hardware.speaker", min_val=20),
+        vaccination_freq_hz=_require_int(raw_speaker, "vaccination_freq_hz", "hardware.speaker", min_val=20),
         event_duration_ms=_require_int(raw_speaker, "event_duration_ms", "hardware.speaker", min_val=1),
         stop_freq_hz=_require_int(raw_speaker, "stop_freq_hz", "hardware.speaker", min_val=20),
         stop_duration_ms=_require_int(raw_speaker, "stop_duration_ms", "hardware.speaker", min_val=1),
@@ -188,6 +258,7 @@ def _validate_host(raw_host):
     return HostConfig(
         inactivity_timeout_ms=_require_int(raw_host, "inactivity_timeout_ms", "host", min_val=1),
         no_infected_end_ms=_require_int(raw_host, "no_infected_end_ms", "host", min_val=0),
+        max_run_duration_ms=_require_int(raw_host, "max_run_duration_ms", "host", min_val=0),
         broadcast_duration_ms=_require_int(raw_host, "broadcast_duration_ms", "host", min_val=1),
         poll_interval_ms=_require_int(raw_host, "poll_interval_ms", "host", min_val=1),
         post_stop_flush_ms=_require_int(raw_host, "post_stop_flush_ms", "host", min_val=0),
@@ -224,6 +295,7 @@ def validate_and_normalize(raw) -> AppConfig:
     default_robot, robots = _validate_robots(raw["robots"], sim.max_robots)
     return AppConfig(
         simulation=sim,
+        scenarios=_validate_scenarios(raw["scenarios"]),
         navigation=_validate_navigation(raw["navigation"]),
         hardware=_validate_hardware(raw["hardware"]),
         host=_validate_host(raw["host"]),

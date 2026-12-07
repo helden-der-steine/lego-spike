@@ -15,7 +15,7 @@ Zone classification lives in `src/robot/hardware.py` (`detect_zone`) and reads i
 1. **Deploy the Color Sensor Logger to One Hub**
    - Ensure the hub is powered on and disconnected from the Pybricks web app, then run:
      ```powershell
-     .\deploy_script.ps1 -ScriptPath src\run_color_sensor_logger.py -RobotIds 1
+     .\deploy.ps1 -ScriptPath src\run_color_sensor_logger.py -RobotIds 1
      ```
    - Alternatively, run `src/run_color_sensor_logger.py` directly from `pybricksdev` if inspecting live console output:
      ```powershell
@@ -37,4 +37,4 @@ Zone classification lives in `src/robot/hardware.py` (`detect_zone`) and reads i
      uv run python -m host.config_sync
      uv run python -m unittest discover -s src/test -p "test_*.py" -v
      ```
-   - Re-deploy `src/run_robot.py` to the hubs with `.\deploy_script.ps1` before running experiments.
+   - Re-deploy `src/run_robot.py` to the hubs with `.\deploy.ps1` (or `.\deploy.ps1 -Sequential`) before running experiments.
