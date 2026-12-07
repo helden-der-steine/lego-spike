@@ -8,7 +8,10 @@
 # ==============================================================================
 
 [simulation]
-# Active scenario loaded onto hubs and host (only one scenario runs at a time):
+# Active scenario (only one scenario runs at a time).
+# Broadcast by the host PC on BLE Channel 0 with START so switching scenarios
+# only requires restarting the host (or running `scenario <name>` in the host CLI)
+# without re-deploying the robots. Changing scenario parameters below still requires deploy.
 #   "default"        - Standard SIR (S -> I -> R, permanent immunity)
 #   "deadly_illness" - SIRD with periodic mortality while Infected ('I' -> 'D', stops driving)
 #   "lockdown"       - Timed lockdown reducing infection probability after `lockdown_start_ms`

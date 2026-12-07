@@ -52,7 +52,17 @@ from robot.navigation import (
     pick_edge_turn_angle,
 )
 from robot.sir_simulation import SIRSimulation
-from shared.enums import AgentType, ControlCommand, EventName, NavState, SIRState, Scenario, VaccinatedStatus, Zone
+from shared.enums import (
+    AgentType,
+    ControlCommand,
+    EventName,
+    NavState,
+    SIRState,
+    Scenario,
+    ScenarioCode,
+    VaccinatedStatus,
+    Zone,
+)
 from shared.protocol import (
     CONTROL_CHANNEL,
     ROBOT_CHANNELS,
@@ -87,7 +97,18 @@ class TestPybricksAgent(unittest.TestCase):
         from dataclasses import MISSING, fields, is_dataclass
         import shared.models as models
 
-        for enum_cls in (AgentType, Zone, SIRState, VaccinatedStatus, ControlCommand, EventName, NavState, PybricksValueType):
+        for enum_cls in (
+            AgentType,
+            Zone,
+            Scenario,
+            ScenarioCode,
+            SIRState,
+            VaccinatedStatus,
+            ControlCommand,
+            EventName,
+            NavState,
+            PybricksValueType,
+        ):
             self.assertTrue(issubclass(enum_cls, Enum), f"{enum_cls.__name__} must be an Enum on host")
 
         # Every dataclass in shared.models must define defaults on all fields for MicroPython _compat
@@ -669,7 +690,7 @@ class TestPybricksAgent(unittest.TestCase):
         orig_import = builtins.__import__
 
         def _mpy_import(name, globals=None, locals=None, fromlist=(), level=0):
-            if name in ("enum", "dataclasses"):
+            if name in ("enum", "dataclasses", "pathlib", "tomllib"):
                 raise ImportError(f"no module named '{name}'")
             if name in fake_modules:
                 return fake_modules[name]
@@ -687,10 +708,26 @@ class TestPybricksAgent(unittest.TestCase):
             ("shared.enums", SRC_DIR / "shared" / "enums.py"),
             ("shared.models", SRC_DIR / "shared" / "models.py"),
             ("shared.generated_config", SRC_DIR / "shared" / "generated_config.py"),
+            ("shared.sim_config", SRC_DIR / "shared" / "sim_config.py"),
+            ("shared.protocol", SRC_DIR / "shared" / "protocol.py"),
         ]:
             ns = {"__builtins__": mpy_builtins, "__name__": mod_name}
             exec(compile(rel_path.read_text(encoding="utf-8"), str(rel_path), "exec"), ns)
             fake_modules[mod_name] = _FakeModule(ns)
+
+        # Verify BLE START+scenario protocol helper under simulated MicroPython
+        mpy_proto = fake_modules["shared.protocol"]
+        mpy_enums = fake_modules["shared.enums"]
+        start_tuple = mpy_proto.build_start_command(mpy_enums.Scenario.LOCKDOWN)
+        self.assertEqual(start_tuple, (1, 2))
+        self.assertEqual(
+            mpy_proto.parse_control_command(start_tuple),
+            (mpy_enums.ControlCommand.START, mpy_enums.Scenario.LOCKDOWN),
+        )
+        self.assertEqual(
+            mpy_proto.parse_control_command(mpy_enums.ControlCommand.START),
+            (mpy_enums.ControlCommand.START, None),
+        )
 
         cfg = fake_modules["shared.generated_config"].CONFIG
         self.assertEqual(cfg.robot_for(2).initial_infected, True)
@@ -1093,6 +1130,88 @@ class TestPybricksAgent(unittest.TestCase):
                 for k, v in orig_mpl.items():
                     if v is None:
                         sys.modules.pop(k, None)
+
+    def test_ble_start_command_carries_scenario_and_switches_robot_without_redeploy(self):
+        """Host broadcasts (START, scenario_code) over BLE Ch 0 and robots apply it on reset_run."""
+        import asyncio
+        from shared.enums import ScenarioCode
+        from shared.protocol import (
+            SCENARIO_CODE_TO_NAME,
+            SCENARIO_NAME_TO_CODE,
+            build_start_command,
+            parse_control_command,
+            scenario_code_from_name,
+            scenario_name_from_code,
+        )
+
+        # 1. Complete bijection between Scenario and ScenarioCode + BLE round-trip
+        self.assertEqual(set(SCENARIO_NAME_TO_CODE.keys()), set(Scenario))
+        self.assertEqual(set(SCENARIO_CODE_TO_NAME.keys()), set(ScenarioCode))
+
+        for sc in Scenario:
+            payload_tuple = build_start_command(sc)
+            self.assertEqual(payload_tuple, (int(ControlCommand.START), int(scenario_code_from_name(sc))))
+            raw = encode_pybricks_payload(0, payload_tuple)
+            self.assertEqual(len(raw), 5)  # 1 ch byte + 2x (1 header + 1 int8)
+            ch, vals = decode_pybricks_payload(raw)
+            self.assertEqual(ch, 0)
+            self.assertEqual(parse_control_command(tuple(vals)), (ControlCommand.START, sc))
+            self.assertEqual(scenario_name_from_code(str(sc)), sc)
+
+        # 2. Backwards compatibility & edge cases for parse_control_command
+        self.assertEqual(parse_control_command(ControlCommand.START), (ControlCommand.START, None))
+        self.assertEqual(parse_control_command("START"), (ControlCommand.START, None))
+        self.assertEqual(parse_control_command((ControlCommand.START,)), (ControlCommand.START, None))
+        self.assertEqual(parse_control_command((ControlCommand.START, 99)), (ControlCommand.START, None))
+        self.assertEqual(parse_control_command(("START", "lockdown")), (ControlCommand.START, Scenario.LOCKDOWN))
+        self.assertEqual(parse_control_command(ControlCommand.STOP), (ControlCommand.STOP, None))
+        self.assertEqual(parse_control_command("STOP"), (ControlCommand.STOP, None))
+        self.assertEqual(parse_control_command((ControlCommand.STOP, 1)), (ControlCommand.STOP, None))
+        for invalid in (None, True, False, (), (True, 1), (False, 0), "UNKNOWN"):
+            self.assertEqual(parse_control_command(invalid), (None, None))
+
+        # 3. Robot simulation applies received scenario on reset_run (including initial_vaccinated)
+        sim = SIRSimulation(initial_infected=False, initial_vaccinated=True, scenario=Scenario.DEFAULT)
+        self.assertEqual(sim.sir_state, SIRState.SUSCEPTIBLE)
+
+        sim.reset_run(scenario=Scenario.VACCINATION)
+        self.assertEqual(sim.scenario, Scenario.VACCINATION)
+        self.assertEqual(sim.sir_state, SIRState.VACCINATED)
+
+        sim.reset_run(scenario=Scenario.LOCKDOWN)
+        self.assertEqual(sim.scenario, Scenario.LOCKDOWN)
+        self.assertEqual(sim.sir_state, SIRState.SUSCEPTIBLE)
+        self.assertTrue(sim.is_lockdown_active(60000))
+
+        # Bare START (scenario=None) keeps current scenario
+        sim.reset_run(scenario=None)
+        self.assertEqual(sim.scenario, Scenario.LOCKDOWN)
+
+        # 4. CentralHub broadcasts (START, scenario_code) and supports switching scenarios live
+        with tempfile.TemporaryDirectory() as tmpdir:
+            chub = CentralHub(output_dir=tmpdir, scenario=Scenario.DEFAULT)
+            self.assertEqual(chub.max_duration_s, 0.0)
+
+            chub.set_scenario("re_infection")
+            self.assertEqual(chub.scenario, Scenario.RE_INFECTION)
+            self.assertEqual(chub.max_duration_s, 300.0)
+
+            chub.set_scenario("lockdown")
+            self.assertEqual(chub.scenario, Scenario.LOCKDOWN)
+            self.assertEqual(chub.max_duration_s, 0.0)
+
+            with self.assertRaises(ValueError):
+                chub.set_scenario("nonexistent_scenario")
+
+            sent = []
+
+            async def fake_broadcast(cmd, duration_s=0.0):
+                sent.append(cmd)
+                return True
+
+            chub.broadcaster.broadcast_command = fake_broadcast
+            asyncio.run(chub.start_all())
+            self.assertEqual(sent, [(int(ControlCommand.START), int(ScenarioCode.LOCKDOWN))])
 
 
 if __name__ == "__main__":
