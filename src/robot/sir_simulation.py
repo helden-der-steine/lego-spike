@@ -46,12 +46,7 @@ class SIRSimulation:
         self.initial_infected = initial_infected
         self.initial_vaccinated = initial_vaccinated
         self.allow_infected_vaccination = allow_infected_vaccination
-        if initial_infected:
-            self.sir_state = SIRState.INFECTED
-        elif initial_vaccinated and self.scenario == Scenario.VACCINATION:
-            self.sir_state = SIRState.VACCINATED
-        else:
-            self.sir_state = SIRState.SUSCEPTIBLE
+        self.sir_state = self._initial_sir_state()
         self.infected_since_ms = 0 if self.sir_state == SIRState.INFECTED else None
         self.last_death_roll_ms = None
         self.recovered_since_ms = None
@@ -60,8 +55,19 @@ class SIRSimulation:
         self.vaccination_zone_enter_ms = None
         self.last_vaccination_roll_ms = None
 
-    def reset_run(self):
-        """Resets run-scoped peer tracking and scenario timers."""
+    def _initial_sir_state(self):
+        """Computes starting SIR state for the active scenario."""
+        if self.initial_infected:
+            return SIRState.INFECTED
+        if self.initial_vaccinated and self.scenario == Scenario.VACCINATION:
+            return SIRState.VACCINATED
+        return SIRState.SUSCEPTIBLE
+
+    def reset_run(self, scenario=None):
+        """Resets run-scoped state, peer tracking, and scenario timers."""
+        if scenario is not None:
+            self.scenario = scenario
+        self.sir_state = self._initial_sir_state()
         self.peers.clear()
         self.infected_since_ms = 0 if self.sir_state == SIRState.INFECTED else None
         self.last_death_roll_ms = None

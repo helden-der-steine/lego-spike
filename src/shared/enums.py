@@ -47,6 +47,16 @@ class Scenario(StrEnum):
     VACCINATION = "vaccination"
 
 
+class ScenarioCode(IntEnum):
+    """Compact integer scenario codes transmitted over BLE Channel 0 with START."""
+
+    DEFAULT = 0
+    DEADLY_ILLNESS = 1
+    LOCKDOWN = 2
+    RE_INFECTION = 3
+    VACCINATION = 4
+
+
 class SIRState(StrEnum):
     """Epidemiological SIR/SIRD/SIRV states."""
 

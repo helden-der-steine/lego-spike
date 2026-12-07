@@ -35,13 +35,12 @@ from robot.sir_simulation import SIRSimulation
 from shared.enums import ControlCommand, EventName, SIRState, VaccinatedStatus
 from shared.models import NO_CONTACT_ID
 from shared.protocol import (
-    CMD_START_STR,
-    CMD_STOP_STR,
     CONTROL_CHANNEL,
     ROBOT_CHANNELS,
     STANDBY_TAG,
     build_telemetry_entry,
     event_code_from_name,
+    parse_control_command,
 )
 from shared.sim_config import (
     ACTIVE_SCENARIO,
@@ -161,17 +160,8 @@ def observe_peers(now_ms):
             sim.expire_stale_peer(ch, now_ms)
 
 
-def _matches_command(obs, int_cmd, str_cmd):
-    if (not isinstance(obs, bool) and obs == int_cmd) or obs == str_cmd:
-        return True
-    if isinstance(obs, tuple) and len(obs) > 0:
-        first = obs[0]
-        return (not isinstance(first, bool) and first == int_cmd) or first == str_cmd
-    return False
-
-
 def check_laptop_command():
-    """Observes BLE Channel 0 for CMD_START or CMD_STOP from the central hub."""
+    """Observes BLE Channel 0 for START (with optional scenario) or STOP from the central hub."""
     global _observe_error_logged
     try:
         obs = ble.observe(CONTROL_CHANNEL)
@@ -179,15 +169,9 @@ def check_laptop_command():
         if not _observe_error_logged:
             print(f"[ROBOT {ROBOT_ID}] BLE observe(Ch {CONTROL_CHANNEL}) error: {exc}")
             _observe_error_logged = True
-        return None
+        return None, None
 
-    if obs is None:
-        return None
-    if _matches_command(obs, ControlCommand.START, CMD_START_STR):
-        return ControlCommand.START
-    if _matches_command(obs, ControlCommand.STOP, CMD_STOP_STR):
-        return ControlCommand.STOP
-    return None
+    return parse_control_command(obs)
 
 
 def wait_for_start():
@@ -201,17 +185,24 @@ def wait_for_start():
         pass
 
     print(
-        f"\n[ROBOT {ROBOT_ID}] Standby | Scenario: {ACTIVE_SCENARIO} (listening on BLE Channel {CONTROL_CHANNEL}, broadcasting on Channel {BROADCAST_CHANNEL})..."
+        f"\n[ROBOT {ROBOT_ID}] Standby | Default Scenario: {sim.scenario} "
+        f"(listening on BLE Channel {CONTROL_CHANNEL}, broadcasting on Channel {BROADCAST_CHANNEL})..."
     )
 
+    received_scenario = None
     while True:
-        if check_laptop_command() == ControlCommand.START:
-            print(f"[ROBOT {ROBOT_ID}] START broadcast received on Channel {CONTROL_CHANNEL}! Starting...")
+        cmd, scenario = check_laptop_command()
+        if cmd == ControlCommand.START:
+            received_scenario = scenario
             break
         wait(LOOP_TICK_MS)
 
     stopwatch.reset()
-    sim.reset_run()
+    sim.reset_run(scenario=received_scenario)
+    print(
+        f"[ROBOT {ROBOT_ID}] START broadcast received on Channel {CONTROL_CHANNEL}! "
+        f"Starting (scenario: {sim.scenario})..."
+    )
     show_state(hub, sim.sir_state)
     hub.speaker.beep(frequency=BEEP_START_FREQ_HZ, duration=BEEP_START_DURATION_MS)
 
@@ -263,7 +254,8 @@ def main():
     last_event_ms = -EVENT_BROADCAST_HOLD_MS
 
     while True:
-        if check_laptop_command() == ControlCommand.STOP:
+        cmd, _ = check_laptop_command()
+        if cmd == ControlCommand.STOP:
             print(f"[ROBOT {ROBOT_ID}] STOP broadcast received on Channel {CONTROL_CHANNEL}! Halting...")
             break
 

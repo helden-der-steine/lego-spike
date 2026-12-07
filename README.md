@@ -79,8 +79,8 @@ Once deployed, each robot displays its centered SIR icon (`S`, `I`, `R`, or `V`)
 ## 5. Run Experiments (`python -m host`)
 
 No BLE GATT connections or pairing are used during experiments:
-- **Laptop $\to$ Robots (Channel `0`)**: Broadcasts `START` (`1`) and `STOP` (`2`) via Windows WinRT `BluetoothLEAdvertisementPublisher` (`0x0397` LEGO Manufacturer Data).
-- **Robots $\to$ Laptop (Channels `1..10`)**: Each robot broadcasts Standby heartbeats and telemetry (`5.0 s` periodic samples plus `Start`, `change_zone`, `Infection`, and `Recovery` events) on its own channel (`ROBOT_ID`).
+- **Laptop $\to$ Robots (Channel `0`)**: Broadcasts `START` with the active scenario code (`(1, scenario_code)`) and `STOP` (`2`) via Windows WinRT `BluetoothLEAdvertisementPublisher` (`0x0397` LEGO Manufacturer Data). Switching `[simulation].scenario` only requires restarting the host (or using `scenario <name>` in the host CLI) — no robot re-deploy is needed unless you change scenario parameters or robot settings.
+- **Robots $\to$ Laptop (Channels `1..10`)**: Each robot broadcasts Standby heartbeats and telemetry (`5.0 s` periodic samples plus `Start`, `change_zone`, `Infection`, `Recovery`, `Death`, and `Vaccination` events) on its own channel (`ROBOT_ID`).
 
 ### Start the Central Hub (Windows)
 
@@ -92,8 +92,9 @@ uv run python -m host
 
 | Command | Action |
 | :--- | :--- |
-| `s` or `ENTER` | Broadcast `START` on Channel `0` — all robots reset timers to `0.0 s`, beep, and start driving |
+| `s` or `ENTER` | Broadcast `START` + active scenario on Channel `0` — all robots apply the scenario, reset timers to `0.0 s`, beep, and start driving |
 | `x` or `q` | Broadcast `STOP` on Channel `0` — halts all robots and saves the run |
+| `scenario <name>` | Switch active scenario between runs (`default`, `deadly_illness`, `lockdown`, `re_infection`, `vaccination`) without restarting or re-deploying |
 | `status` | Show detected Standby robots and current run statistics |
 | `save` | Immediately save buffered telemetry to JSON |
 | `help` | Show command menu |

@@ -33,14 +33,18 @@ from shared.protocol import (
     LEGO_COMPANY_ID,
     ROBOT_CHANNELS,
     STANDBY_TAG,
+    build_start_command,
     build_telemetry_entry,
     event_name_from_code,
+    scenario_code_from_name,
+    scenario_name_from_code,
 )
 from shared.sim_config import (
     ACTIVE_SCENARIO,
     EFFECTIVE_MAX_RUN_DURATION_MS,
     HOST_CONFIG,
     MAX_ROBOTS,
+    effective_max_run_duration_ms,
     get_robot_stats,
 )
 
@@ -60,6 +64,7 @@ STOP_MAX_ATTEMPTS = 3
 START_COMMANDS = ("s", "start", "")
 STOP_COMMANDS = ("x", "stop", "q")
 STATUS_COMMANDS = ("status", "list")
+SCENARIO_COMMANDS = ("scenario", "sc")
 SAVE_COMMANDS = ("save",)
 HELP_COMMANDS = ("h", "help")
 EXIT_COMMANDS = ("exit", "quit")
@@ -81,14 +86,18 @@ class CentralHub:
     def __init__(
         self,
         timeout_s: float = INACTIVITY_TIMEOUT_SECONDS,
-        max_duration_s: float = MAX_RUN_DURATION_SECONDS,
+        max_duration_s: float | None = None,
         output_dir: str | Path = OUTPUT_DIR,
         observe_channels=ROBOT_CHANNELS,
         scenario: Scenario = ACTIVE_SCENARIO,
     ):
         self.timeout_s = timeout_s
-        self.max_duration_s = max_duration_s
         self.scenario = scenario
+        self.max_duration_s = (
+            effective_max_run_duration_ms(scenario) / 1000.0
+            if max_duration_s is None
+            else max_duration_s
+        )
         self.output_dir = Path(output_dir)
         self.observe_channels = set(observe_channels)
         self.broadcaster = ChannelZeroBroadcaster(CONTROL_CHANNEL)
@@ -257,13 +266,27 @@ class CentralHub:
             )
             self.record_entry(entry, seq_num=seq_num)
 
+    def set_scenario(self, scenario_name: str | Scenario) -> Scenario:
+        """
+        Switches the active scenario for subsequent runs and refreshes `max_duration_s`.
+        Raises ValueError if `scenario_name` is not a valid `Scenario`.
+        """
+        resolved = scenario_name_from_code(str(scenario_name).strip().lower())
+        if resolved is None:
+            valid = ", ".join(str(s) for s in Scenario)
+            raise ValueError(f"Unknown scenario {scenario_name!r}. Valid options: {valid}")
+        self.scenario = resolved
+        self.max_duration_s = effective_max_run_duration_ms(resolved) / 1000.0
+        return resolved
+
     async def start_all(self) -> None:
-        """Broadcasts START command on BLE Channel 0 to all robots."""
+        """Broadcasts START + scenario code on BLE Channel 0 to all robots."""
         async with self._control_lock:
+            start_payload = build_start_command(self.scenario)
             print(f"\n{DIVIDER_LINE}")
             print(
                 f"🚀 BROADCASTING 'START' ON BLE CHANNEL {CONTROL_CHANNEL} TO ALL ROBOTS "
-                f"(scenario: {self.scenario})..."
+                f"(scenario: {self.scenario}, code: {start_payload[1]})..."
             )
             print(DIVIDER_LINE)
 
@@ -278,7 +301,7 @@ class CentralHub:
             self.last_packet_time = now_s
 
             ok = await self.broadcaster.broadcast_command(
-                ControlCommand.START, duration_s=DEFAULT_BROADCAST_DURATION_S
+                start_payload, duration_s=DEFAULT_BROADCAST_DURATION_S
             )
             if ok:
                 print(
@@ -369,21 +392,23 @@ class CentralHub:
 def print_help(scenario: Scenario = ACTIVE_SCENARIO, max_duration_s: float = MAX_RUN_DURATION_SECONDS) -> None:
     """Prints the interactive Central Hub command menu."""
     max_dur_str = f"{int(max_duration_s)}s (auto-stops & saves)" if max_duration_s > 0 else "Disabled"
+    scenario_choices = ", ".join(str(s) for s in Scenario)
     print(
         f"""
 ================================================================
   KIT SYDSEN - LEGO SPIKE Digital Twin Central Hub (Broadcast)
-  • Active Scenario  : {scenario}
+  • Active Scenario  : {scenario} (code {int(scenario_code_from_name(scenario))})
   • Outgoing Control : BLE Channel {CONTROL_CHANNEL} (All robots observe Ch {CONTROL_CHANNEL})
   • Incoming Logs    : BLE Channels 1..{MAX_ROBOTS} (1 channel per robot)
   • Connections      : NONE (100% Connectionless BLE Broadcast)
 ================================================================
-  [s] or ENTER : Broadcast START on Channel {CONTROL_CHANNEL} (starts all robots)
-  [x] or [q]   : Broadcast STOP on Channel {CONTROL_CHANNEL} (halts all robots)
-  [status]     : Show standby robots & current run statistics
-  [save]       : Force save current run to JSON immediately
-  [help]       : Show this menu
-  [exit]       : Quit program
+  [s] or ENTER      : Broadcast START + scenario on Channel {CONTROL_CHANNEL}
+  [x] or [q]        : Broadcast STOP on Channel {CONTROL_CHANNEL} (halts all robots)
+  [scenario <name>] : Switch scenario ({scenario_choices})
+  [status]          : Show standby robots & current run statistics
+  [save]            : Force save current run to JSON immediately
+  [help]            : Show this menu
+  [exit]            : Quit program
   Auto-Save    : Automatically saves run after {int(INACTIVITY_TIMEOUT_SECONDS)}s without logs (or when 0 infected)
   Max Duration : {max_dur_str}
 ================================================================
@@ -422,12 +447,29 @@ async def keyboard_listener(hub: CentralHub) -> None:
                 break
             cmd = line.strip().lower()
 
+            parts = cmd.split(maxsplit=1)
             if cmd in START_COMMANDS:
                 await hub.start_all()
             elif cmd in STOP_COMMANDS:
                 await hub.stop_all()
             elif cmd in STATUS_COMMANDS:
                 print_status(hub)
+            elif parts and parts[0] in SCENARIO_COMMANDS:
+                if len(parts) < 2:
+                    valid = ", ".join(str(s) for s in Scenario)
+                    print(f"Active scenario: {hub.scenario} (valid: {valid})")
+                elif hub.run_started:
+                    print("⚠️ Stop the active run ('x') before switching scenarios.")
+                else:
+                    try:
+                        new_sc = hub.set_scenario(parts[1])
+                        max_dur = f"{int(hub.max_duration_s)}s" if hub.max_duration_s > 0 else "Disabled"
+                        print(
+                            f"🔄 Scenario switched to '{new_sc}' (code {int(scenario_code_from_name(new_sc))}) | "
+                            f"Max Duration: {max_dur}"
+                        )
+                    except ValueError as exc:
+                        print(f"⚠️ {exc}")
             elif cmd in SAVE_COMMANDS:
                 hub.save_run()
             elif cmd in HELP_COMMANDS:
