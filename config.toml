@@ -14,7 +14,7 @@
 #   "lockdown"       - Timed lockdown reducing infection probability after `lockdown_start_ms`
 #   "re_infection"   - SIRS with waning immunity ('R' -> 'S') and host max run duration
 #   "vaccination"    - SIRV with zone-based vaccination campaign ('S' -> 'V')
-scenario = "default"
+scenario = "deadly_illness"
 
 # Set false to run SIR/BLE logic without driving motors
 enable_movement = true
