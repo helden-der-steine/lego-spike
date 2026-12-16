@@ -82,11 +82,10 @@ def _draw_bullets(
         for line_idx, line in enumerate(wrapped):
             if line_idx == 0 and " — " in line:
                 lead_part, rest = line.split(" — ", 1)
-                # Render bold lead-in followed by regular body on first line
-                t_obj = fig.text(x + 0.018, y, f"{lead_part} — ", fontsize=fontsize, fontweight="bold", color=DARK, va="top")
+                t_obj = fig.text(x + 0.018, y, f"{lead_part} —", fontsize=fontsize, fontweight="bold", color=DARK, va="top")
                 fig.canvas.draw()
                 bbox = t_obj.get_window_extent(fig.canvas.get_renderer()).transformed(fig.transFigure.inverted())
-                fig.text(bbox.x1, y, rest, fontsize=fontsize, color=DARK, va="top")
+                fig.text(bbox.x1 + 0.005, y, rest, fontsize=fontsize, color=DARK, va="top")
             elif line_idx == 0:
                 fig.text(x + 0.018, y, line, fontsize=fontsize, fontweight="bold", color=DARK, va="top")
             else:
@@ -144,10 +143,10 @@ def _slide_overview(pdf: PdfPages, slide_num: int, total: int, preview_dir: Path
         colLabels=headers,
         loc="center",
         cellLoc="center",
-        colWidths=[0.18, 0.08, 0.07, 0.11, 0.08, 0.08, 0.11, 0.09, 0.20],
+        colWidths=[0.175, 0.105, 0.085, 0.11, 0.085, 0.08, 0.105, 0.085, 0.17],
     )
     tbl.auto_set_font_size(False)
-    tbl.set_fontsize(9.6)
+    tbl.set_fontsize(9.0)
     tbl.scale(1.0, 2.3)
     for (r_i, _c_i), cell in tbl.get_celld().items():
         cell.set_edgecolor(BORDER)
@@ -199,7 +198,7 @@ def _slide_preprocessing(
         "Invalid '0'\nzones backfilled": sum(int(r["fixed_invalid_zone"]) for r in prep_rows),
     }
 
-    ax = fig.add_axes([0.06, 0.16, 0.48, 0.64])
+    ax = fig.add_axes([0.155, 0.16, 0.385, 0.64])
     labels = list(totals.keys())
     vals = list(totals.values())
     colors = [TEAL, "#2563EB", "#3B82F6", "#7C3AED", "#F59E0B", "#DC2626"]
